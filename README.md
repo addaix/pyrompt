@@ -10,7 +10,7 @@
 - 🔌 Extend with custom template languages via plugin system
 - 🔍 Search prompts semantically using embeddings
 - 🌐 Share and discover prompt collections via GitHub
-- 🎯 Create AI-enabled functions from templates using `oa.prompt_function`
+- 🎯 Create AI-enabled functions from templates using `aix.prompt_func` (the `ai` extra)
 - 💾 Store prompts locally, on GitHub, or custom backends
 - 🏗️ Build composable prompt management systems
 
@@ -61,8 +61,7 @@ pip install pyrompt[ai]
 **Dependencies:**
 - `dol` - Storage abstractions (Mapping/MutableMapping interfaces)
 - `aix` (optional, the `ai` extra) - LLM generation (`aix.prompt_func`)
-- `oa` (optional) - embeddings for semantic search
-- `i2` - Function signature manipulation and wrapping
+- `aix` or `oa` (optional) - embeddings for semantic search (`oa` is tried first, then `aix`; or pass `embeddings=`)
 - `jinja2` (optional) - Jinja2 templating support
 - `pystache` (optional) - Mustache templating support
 - `imbed` (optional) - Advanced semantic search
@@ -238,26 +237,18 @@ entities = extract(text="Alice works at Google in New York.")
 
 ### Using PromptFuncs for Collections
 
+`create_prompt_functions` builds an `aix.PromptFuncs` collection with one AI function per template (needs the `ai` extra):
+
 ```python
-from oa import PromptFuncs
+from pyrompt import TemplateCollection
 
-# Create a collection of AI-enabled functions
-funcs = PromptFuncs(
-    template_store=templates,
-    # Automatically creates functions for all templates
-)
+templates = TemplateCollection("my_templates")
+templates["haiku.txt"] = "Write a haiku about {subject}. Only output the haiku."
+templates["summarize.txt"] = "Summarize this in {n_words} words: {text}"
 
-# Or from a dict
-funcs = PromptFuncs(
-    template_store={
-        "haiku": "Write a haiku about {subject}. Only output the haiku.",
-        "summarize": "Summarize this in {n_words} words: {text}",
-    }
-)
-
-# Use them
-print(funcs.haiku(subject="Python"))
-print(funcs.summarize(text="Long text...", n_words="50"))
+funcs = templates.create_prompt_functions()  # model="..." and other kwargs apply to every function
+print(funcs["haiku.txt"](subject="Python"))
+print(funcs["summarize.txt"](text="Long text...", n_words="50"))
 ```
 
 ## Storage Locations
@@ -334,7 +325,7 @@ prompts["python_expert"] = "You are a Python programming expert."
 prompts["data_viz"] = "You specialize in data visualizations."
 prompts["ml_engineer"] = "You are a machine learning engineer."
 
-# Build semantic index (uses oa.embeddings)
+# Build semantic index (embeddings from `oa` or `aix`, whichever is installed)
 index = SemanticIndex(prompts)
 
 # Search semantically
@@ -348,7 +339,7 @@ for name, score in results:
 For large collections:
 
 ```python
-from oa.batch_embeddings import compute_embeddings
+from oa.batch_embeddings import compute_embeddings  # needs `oa`: pip install oa
 
 prompt_keys = list(prompts.keys())
 prompt_texts = [prompts[k] for k in prompt_keys]
@@ -500,13 +491,10 @@ Following `i2mint` philosophy, `pyrompt`:
 **Core dependencies:**
 - `dol`: Storage abstractions and key-value transformations
   - `dol.Files`, `dol.wrap_kvs`, `dol.filt_iter`, `dol.KeyCodecs`
-- `i2`: Function manipulation and signature handling
-  - `i2.Sig`, `i2.Wrapper`, `i2.signatures`
-- `oa`: AI operations
-  - `oa.prompt_function`, `oa.prompt_json_function`
-  - `oa.embeddings`, `oa.PromptFuncs`
 
 **Optional integrations:**
+- `aix` (the `ai` extra): LLM generation, `aix.prompt_func` and `aix.PromptFuncs`
+- `oa` or `aix`: embeddings for semantic search; `oa.batch_embeddings` for large collections
 - `imbed`: Semantic search and clustering
 - `jinja2`: Advanced templating
 - `pystache`: Mustache templates
@@ -557,8 +545,8 @@ MIT License - See LICENSE file for details
 **Key Features:**
 - 🎨 Multiple template formats (Format, Jinja2, Mustache, extensible)
 - 🔌 Plugin architecture for custom engines
-- 🤖 Direct integration with `oa.prompt_function` and `oa.prompt_json_function`
+- 🤖 AI functions from templates through `aix.prompt_func` (the `ai` extra)
 - 📦 Clean storage via `dol` abstractions
-- 🔍 Semantic search with `oa.embeddings`
+- 🔍 Semantic search with embeddings from `oa` or `aix`
 - 🌐 GitHub sharing and discovery
 - 🏗️ Built on `i2mint` principles: facades, composition, extensibility
