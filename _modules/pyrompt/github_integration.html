@@ -339,8 +339,8 @@ data-aria-dark="Switch to auto color mode">
 </span><span data-line="204"><span class="sd">        &gt;&gt;&gt; collections = discover_prompt_collections(</span>
 </span><span data-line="205"><span class="sd">        ...     search_term='python',</span>
 </span><span data-line="206"><span class="sd">        ...     min_stars=5</span>
-</span><span data-line="207"><span class="sd">        ... )</span>
-</span><span data-line="208"><span class="sd">        &gt;&gt;&gt; for repo in collections:</span>
+</span><span data-line="207"><span class="sd">        ... )  # doctest: +SKIP</span>
+</span><span data-line="208"><span class="sd">        &gt;&gt;&gt; for repo in collections:  # doctest: +SKIP</span>
 </span><span data-line="209"><span class="sd">        ...     print(f"{repo['name']}: {repo['stars']} stars")</span>
 </span><span data-line="210"><span class="sd">    """</span>
 </span><span data-line="211">    <span class="k">if</span> <span class="ow">not</span> <span class="n">HAVE_GITHUB</span><span class="p">:</span>
@@ -477,7 +477,7 @@ data-aria-dark="Switch to auto color mode">
     </div>
   </div>
 </footer>
-      <script src="../../_static/documentation_options.js?v=544df88d"></script>
+      <script src="../../_static/documentation_options.js?v=f0357c94"></script>
       <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
