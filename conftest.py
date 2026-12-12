@@ -18,7 +18,11 @@ OPTIONAL_DEPS = {
 def pytest_collection_modifyitems(config, items):
     for item in items:
         dep = next(
-            (d for mod, d in OPTIONAL_DEPS.items() if item.nodeid.split("::")[-1].startswith(mod)),
+            (
+                d
+                for mod, d in OPTIONAL_DEPS.items()
+                if item.nodeid.split("::")[-1].startswith(mod)
+            ),
             None,
         )
         if dep and importlib.util.find_spec(dep) is None:
