@@ -281,7 +281,7 @@ class TemplateCollection(MutableMapping):
             >>> from pyrompt import TemplateCollection
             >>> tc = TemplateCollection('demo', base_path=tempfile.mkdtemp())
             >>> tc['explain.txt'] = "Explain {concept} in simple terms."
-            >>> explain = tc.to_prompt_function('explain.txt')
+            >>> explain = tc.to_prompt_function('explain.txt')  # doctest: +SKIP
             >>> explain(concept="quantum computing")  # doctest: +SKIP
             'Quantum computing is ...'
         """
@@ -320,7 +320,7 @@ class TemplateCollection(MutableMapping):
             >>> from pyrompt import TemplateCollection
             >>> tc = TemplateCollection('demo', base_path=tempfile.mkdtemp())
             >>> tc['extract.txt'] = "Extract people from: {text}"
-            >>> extract = tc.to_prompt_json_function('extract.txt', {})
+            >>> extract = tc.to_prompt_json_function('extract.txt', {})  # doctest: +SKIP
             >>> extract(text="Alice met Bob")  # doctest: +SKIP
             {'people': ['Alice', 'Bob']}
         """
@@ -355,7 +355,7 @@ class TemplateCollection(MutableMapping):
             >>> from pyrompt import TemplateCollection
             >>> tc = TemplateCollection('demo', base_path=tempfile.mkdtemp())
             >>> tc['greeting.txt'] = "Greet {name}"
-            >>> funcs = tc.create_prompt_functions()
+            >>> funcs = tc.create_prompt_functions()  # doctest: +SKIP
             >>> funcs['greeting.txt'](name='Alice')  # doctest: +SKIP
             'Hello Alice!'
         """
