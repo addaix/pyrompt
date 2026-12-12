@@ -204,8 +204,8 @@ def discover_prompt_collections(
         >>> collections = discover_prompt_collections(
         ...     search_term='python',
         ...     min_stars=5
-        ... )
-        >>> for repo in collections:
+        ... )  # doctest: +SKIP
+        >>> for repo in collections:  # doctest: +SKIP
         ...     print(f"{repo['name']}: {repo['stars']} stars")
     """
     if not HAVE_GITHUB:
