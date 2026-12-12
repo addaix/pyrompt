@@ -177,7 +177,7 @@ data-aria-dark="Switch to auto color mode">
 <li><p>🔌 Extend with custom template languages via plugin system</p></li>
 <li><p>🔍 Search prompts semantically using embeddings</p></li>
 <li><p>🌐 Share and discover prompt collections via GitHub</p></li>
-<li><p>🎯 Create AI-enabled functions from templates using <code class="docutils literal notranslate"><span class="pre">oa.prompt_function</span></code></p></li>
+<li><p>🎯 Create AI-enabled functions from templates using <code class="docutils literal notranslate"><span class="pre">aix.prompt_func</span></code> (the <code class="docutils literal notranslate"><span class="pre">ai</span></code> extra)</p></li>
 <li><p>💾 Store prompts locally, on GitHub, or custom backends</p></li>
 <li><p>🏗️ Build composable prompt management systems</p></li>
 </ul>
@@ -227,8 +227,7 @@ data-aria-dark="Switch to auto color mode">
 <ul class="simple">
 <li><p><code class="docutils literal notranslate"><span class="pre">dol</span></code> - Storage abstractions (Mapping/MutableMapping interfaces)</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">aix</span></code> (optional, the <code class="docutils literal notranslate"><span class="pre">ai</span></code> extra) - LLM generation (<code class="docutils literal notranslate"><span class="pre">aix.prompt_func</span></code>)</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">oa</span></code> (optional) - embeddings for semantic search</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">i2</span></code> - Function signature manipulation and wrapping</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">aix</span></code> or <code class="docutils literal notranslate"><span class="pre">oa</span></code> (optional) - embeddings for semantic search (<code class="docutils literal notranslate"><span class="pre">oa</span></code> is tried first, then <code class="docutils literal notranslate"><span class="pre">aix</span></code>; or pass <code class="docutils literal notranslate"><span class="pre">embeddings=</span></code>)</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">jinja2</span></code> (optional) - Jinja2 templating support</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">pystache</span></code> (optional) - Mustache templating support</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">imbed</span></code> (optional) - Advanced semantic search</p></li>
@@ -397,25 +396,18 @@ data-aria-dark="Switch to auto color mode">
 </section>
 <section id="using-promptfuncs-for-collections">
 <h3>Using PromptFuncs for Collections<a class="headerlink" href="#using-promptfuncs-for-collections" title="Link to this heading">#</a></h3>
-<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="kn">from</span><span class="w"> </span><span class="nn">oa</span><span class="w"> </span><span class="kn">import</span> <span class="n">PromptFuncs</span>
+<p><code class="docutils literal notranslate"><span class="pre">create_prompt_functions</span></code> builds an <code class="docutils literal notranslate"><span class="pre">aix.PromptFuncs</span></code> collection with one AI function per template (needs the <code class="docutils literal notranslate"><span class="pre">ai</span></code> extra):</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="kn">from</span><span class="w"> </span><span class="nn">pyrompt</span><span class="w"> </span><span class="kn">import</span> <span class="n">TemplateCollection</span>
 </span><span data-line="2">
-</span><span data-line="3"><span class="c1"># Create a collection of AI-enabled functions</span>
-</span><span data-line="4"><span class="n">funcs</span> <span class="o">=</span> <span class="n">PromptFuncs</span><span class="p">(</span>
-</span><span data-line="5">    <span class="n">template_store</span><span class="o">=</span><span class="n">templates</span><span class="p">,</span>
-</span><span data-line="6">    <span class="c1"># Automatically creates functions for all templates</span>
-</span><span data-line="7"><span class="p">)</span>
-</span><span data-line="8">
-</span><span data-line="9"><span class="c1"># Or from a dict</span>
-</span><span data-line="10"><span class="n">funcs</span> <span class="o">=</span> <span class="n">PromptFuncs</span><span class="p">(</span>
-</span><span data-line="11">    <span class="n">template_store</span><span class="o">=</span><span class="p">{</span>
-</span><span data-line="12">        <span class="s2">"haiku"</span><span class="p">:</span> <span class="s2">"Write a haiku about </span><span class="si">{subject}</span><span class="s2">. Only output the haiku."</span><span class="p">,</span>
-</span><span data-line="13">        <span class="s2">"summarize"</span><span class="p">:</span> <span class="s2">"Summarize this in </span><span class="si">{n_words}</span><span class="s2"> words: </span><span class="si">{text}</span><span class="s2">"</span><span class="p">,</span>
-</span><span data-line="14">    <span class="p">}</span>
-</span><span data-line="15"><span class="p">)</span>
-</span><span data-line="16">
-</span><span data-line="17"><span class="c1"># Use them</span>
-</span><span data-line="18"><span class="nb">print</span><span class="p">(</span><span class="n">funcs</span><span class="o">.</span><span class="n">haiku</span><span class="p">(</span><span class="n">subject</span><span class="o">=</span><span class="s2">"Python"</span><span class="p">))</span>
-</span><span data-line="19"><span class="nb">print</span><span class="p">(</span><span class="n">funcs</span><span class="o">.</span><span class="n">summarize</span><span class="p">(</span><span class="n">text</span><span class="o">=</span><span class="s2">"Long text..."</span><span class="p">,</span> <span class="n">n_words</span><span class="o">=</span><span class="s2">"50"</span><span class="p">))</span>
+</span><span data-line="3"><span class="n">templates</span> <span class="o">=</span> <span class="n">TemplateCollection</span><span class="p">(</span><span class="s2">"my_templates"</span><span class="p">)</span>
+</span><span data-line="4"><span class="n">templates</span><span class="p">[</span><span class="s2">"haiku.txt"</span><span class="p">]</span> <span class="o">=</span> <span class="s2">"Write a haiku about </span><span class="si">{subject}</span><span class="s2">. Only output the haiku."</span>
+</span><span data-line="5"><span class="n">templates</span><span class="p">[</span><span class="s2">"summarize.txt"</span><span class="p">]</span> <span class="o">=</span> <span class="s2">"Summarize this in </span><span class="si">{n_words}</span><span class="s2"> words: </span><span class="si">{text}</span><span class="s2">"</span>
+</span><span data-line="6">
+</span><span data-line="7"><span class="n">funcs</span> <span class="o">=</span> <span class="p">(</span>
+</span><span data-line="8">    <span class="n">templates</span><span class="o">.</span><span class="n">create_prompt_functions</span><span class="p">()</span>
+</span><span data-line="9"><span class="p">)</span>  <span class="c1"># model="..." and other kwargs apply to every function</span>
+</span><span data-line="10"><span class="nb">print</span><span class="p">(</span><span class="n">funcs</span><span class="p">[</span><span class="s2">"haiku.txt"</span><span class="p">](</span><span class="n">subject</span><span class="o">=</span><span class="s2">"Python"</span><span class="p">))</span>
+</span><span data-line="11"><span class="nb">print</span><span class="p">(</span><span class="n">funcs</span><span class="p">[</span><span class="s2">"summarize.txt"</span><span class="p">](</span><span class="n">text</span><span class="o">=</span><span class="s2">"Long text..."</span><span class="p">,</span> <span class="n">n_words</span><span class="o">=</span><span class="s2">"50"</span><span class="p">))</span>
 </span></pre></div>
 </div>
 </section>
@@ -494,7 +486,7 @@ data-aria-dark="Switch to auto color mode">
 </span><span data-line="7"><span class="n">prompts</span><span class="p">[</span><span class="s2">"data_viz"</span><span class="p">]</span> <span class="o">=</span> <span class="s2">"You specialize in data visualizations."</span>
 </span><span data-line="8"><span class="n">prompts</span><span class="p">[</span><span class="s2">"ml_engineer"</span><span class="p">]</span> <span class="o">=</span> <span class="s2">"You are a machine learning engineer."</span>
 </span><span data-line="9">
-</span><span data-line="10"><span class="c1"># Build semantic index (uses oa.embeddings)</span>
+</span><span data-line="10"><span class="c1"># Build semantic index (embeddings from `oa` or `aix`, whichever is installed)</span>
 </span><span data-line="11"><span class="n">index</span> <span class="o">=</span> <span class="n">SemanticIndex</span><span class="p">(</span><span class="n">prompts</span><span class="p">)</span>
 </span><span data-line="12">
 </span><span data-line="13"><span class="c1"># Search semantically</span>
@@ -506,7 +498,7 @@ data-aria-dark="Switch to auto color mode">
 <section id="batch-embeddings">
 <h3>Batch Embeddings<a class="headerlink" href="#batch-embeddings" title="Link to this heading">#</a></h3>
 <p>For large collections:</p>
-<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="kn">from</span><span class="w"> </span><span class="nn">oa.batch_embeddings</span><span class="w"> </span><span class="kn">import</span> <span class="n">compute_embeddings</span>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="kn">from</span><span class="w"> </span><span class="nn">oa.batch_embeddings</span><span class="w"> </span><span class="kn">import</span> <span class="n">compute_embeddings</span>  <span class="c1"># needs `oa`: pip install oa</span>
 </span><span data-line="2">
 </span><span data-line="3"><span class="n">prompt_keys</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="n">prompts</span><span class="o">.</span><span class="n">keys</span><span class="p">())</span>
 </span><span data-line="4"><span class="n">prompt_texts</span> <span class="o">=</span> <span class="p">[</span><span class="n">prompts</span><span class="p">[</span><span class="n">k</span><span class="p">]</span> <span class="k">for</span> <span class="n">k</span> <span class="ow">in</span> <span class="n">prompt_keys</span><span class="p">]</span>
@@ -705,20 +697,11 @@ data-aria-dark="Switch to auto color mode">
 <li><p><code class="docutils literal notranslate"><span class="pre">dol.Files</span></code>, <code class="docutils literal notranslate"><span class="pre">dol.wrap_kvs</span></code>, <code class="docutils literal notranslate"><span class="pre">dol.filt_iter</span></code>, <code class="docutils literal notranslate"><span class="pre">dol.KeyCodecs</span></code></p></li>
 </ul>
 </li>
-<li><p><code class="docutils literal notranslate"><span class="pre">i2</span></code>: Function manipulation and signature handling</p>
-<ul>
-<li><p><code class="docutils literal notranslate"><span class="pre">i2.Sig</span></code>, <code class="docutils literal notranslate"><span class="pre">i2.Wrapper</span></code>, <code class="docutils literal notranslate"><span class="pre">i2.signatures</span></code></p></li>
-</ul>
-</li>
-<li><p><code class="docutils literal notranslate"><span class="pre">oa</span></code>: AI operations</p>
-<ul>
-<li><p><code class="docutils literal notranslate"><span class="pre">oa.prompt_function</span></code>, <code class="docutils literal notranslate"><span class="pre">oa.prompt_json_function</span></code></p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">oa.embeddings</span></code>, <code class="docutils literal notranslate"><span class="pre">oa.PromptFuncs</span></code></p></li>
-</ul>
-</li>
 </ul>
 <p><strong>Optional integrations:</strong></p>
 <ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">aix</span></code> (the <code class="docutils literal notranslate"><span class="pre">ai</span></code> extra): LLM generation, <code class="docutils literal notranslate"><span class="pre">aix.prompt_func</span></code> and <code class="docutils literal notranslate"><span class="pre">aix.PromptFuncs</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">oa</span></code> or <code class="docutils literal notranslate"><span class="pre">aix</span></code>: embeddings for semantic search; <code class="docutils literal notranslate"><span class="pre">oa.batch_embeddings</span></code> for large collections</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">imbed</span></code>: Semantic search and clustering</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">jinja2</span></code>: Advanced templating</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">pystache</span></code>: Mustache templates</p></li>
@@ -769,9 +752,9 @@ data-aria-dark="Switch to auto color mode">
 <ul class="simple">
 <li><p>🎨 Multiple template formats (Format, Jinja2, Mustache, extensible)</p></li>
 <li><p>🔌 Plugin architecture for custom engines</p></li>
-<li><p>🤖 Direct integration with <code class="docutils literal notranslate"><span class="pre">oa.prompt_function</span></code> and <code class="docutils literal notranslate"><span class="pre">oa.prompt_json_function</span></code></p></li>
+<li><p>🤖 AI functions from templates through <code class="docutils literal notranslate"><span class="pre">aix.prompt_func</span></code> (the <code class="docutils literal notranslate"><span class="pre">ai</span></code> extra)</p></li>
 <li><p>📦 Clean storage via <code class="docutils literal notranslate"><span class="pre">dol</span></code> abstractions</p></li>
-<li><p>🔍 Semantic search with <code class="docutils literal notranslate"><span class="pre">oa.embeddings</span></code></p></li>
+<li><p>🔍 Semantic search with embeddings from <code class="docutils literal notranslate"><span class="pre">oa</span></code> or <code class="docutils literal notranslate"><span class="pre">aix</span></code></p></li>
 <li><p>🌐 GitHub sharing and discovery</p></li>
 <li><p>🏗️ Built on <code class="docutils literal notranslate"><span class="pre">i2mint</span></code> principles: facades, composition, extensibility</p></li>
 </ul>
@@ -781,7 +764,7 @@ data-aria-dark="Switch to auto color mode">
 </section>
 </section>
 
-<p class="epythet-provenance" style="font-size:.8em;opacity:.65;margin-top:2.5em;text-align:right">built 2026-12-12 09:56 UTC from <a href="https://github.com/addaix/pyrompt/commit/4f7596ec031662226f321c8d8efefe1e8bbc0351">4f7596e</a> (main) · pyrompt 0.0.15 · <a href="about-this-build.html">about this build</a></p>
+<p class="epythet-provenance" style="font-size:.8em;opacity:.65;margin-top:2.5em;text-align:right">built 2026-12-12 11:28 UTC from <a href="https://github.com/addaix/pyrompt/commit/5053262a20ca992c51404df4f4fa8c679bfcbc93">5053262</a> (main) · pyrompt 0.0.16 · <a href="about-this-build.html">about this build</a></p>
         </article><button class="back-to-top" type="button">
   <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
     <path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8v12z"></path>
@@ -816,7 +799,7 @@ data-aria-dark="Switch to auto color mode">
     </div>
   </div>
 </footer>
-      <script src="_static/documentation_options.js?v=f0357c94"></script>
+      <script src="_static/documentation_options.js?v=c7cdf6fe"></script>
       <script src="_static/doctools.js?v=fd6eb6e6"></script>
       <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script src="_static/clipboard.min.js?v=a7894cd8"></script>

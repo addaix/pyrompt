@@ -5,19 +5,21 @@ orphan: true
 
 # About this build
 
-This documentation was built on **2026-12-12 09:56 UTC** from commit <a href="https://github.com/addaix/pyrompt/commit/4f7596ec031662226f321c8d8efefe1e8bbc0351"><code>4f7596e</code></a> on branch <code>main</code>, for **pyrompt 0.0.15** (from <code>pyproject.toml</code>).
+This documentation was built on **2026-12-12 11:28 UTC** from commit <a href="https://github.com/addaix/pyrompt/commit/5053262a20ca992c51404df4f4fa8c679bfcbc93"><code>5053262</code></a> on branch <code>main</code>, for **pyrompt 0.0.16** (from <code>pyproject.toml</code>).
 
-:::{note}
-Nothing suggests a mismatch: the tree was clean at the commit above, and the documented version is the one on PyPI.
+:::{warning}
+The documentation and the package may be misaligned:
+
+- The documented version (0.0.16) is ahead of the latest release on PyPI (0.0.15): these docs describe unreleased code.
 :::
 
 ## Source
 
 | | |
 |---|---|
-| Commit | <a href="https://github.com/addaix/pyrompt/commit/4f7596ec031662226f321c8d8efefe1e8bbc0351"><code>4f7596ec031662226f321c8d8efefe1e8bbc0351</code></a> |
+| Commit | <a href="https://github.com/addaix/pyrompt/commit/5053262a20ca992c51404df4f4fa8c679bfcbc93"><code>5053262a20ca992c51404df4f4fa8c679bfcbc93</code></a> |
 | Branch | <code>main</code> |
-| Tags at this commit | <code>0.0.15</code> |
+| Tags at this commit | <code>0.0.16</code> |
 | Working tree | clean |
 | Remote | <code>https://github.com/addaix/pyrompt</code> |
 
@@ -26,9 +28,9 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 | | |
 |---|---|
 | Repository | <code>addaix/pyrompt</code> |
-| Run | <a href="https://github.com/addaix/pyrompt/actions/runs/48960249209">48960249209</a> |
+| Run | <a href="https://github.com/addaix/pyrompt/actions/runs/48968607012">48968607012</a> |
 | Ref | <code>refs/heads/main</code> |
-| Event commit | <code>d46aa6c6031a92e660407227590a8352beb90628</code> (in the history of the built commit) |
+| Event commit | <code>b6d552f835cfa87692a33bb52bfe2761bc43764d</code> (in the history of the built commit) |
 
 ## Tools
 
@@ -53,13 +55,13 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 
 ## Package on PyPI
 
-Latest release: <a href="https://pypi.org/project/pyrompt/0.0.15/">0.0.15</a>, the same as the documented version.
+Latest release: <a href="https://pypi.org/project/pyrompt/0.0.15/">0.0.15</a>, older than the documented version (0.0.16).
 
 ## Reproduce
 
 ```bash
 git clone https://github.com/addaix/pyrompt && cd pyrompt
-git checkout 4f7596ec031662226f321c8d8efefe1e8bbc0351
+git checkout 5053262a20ca992c51404df4f4fa8c679bfcbc93
 pip install "epythet==0.2.26"
 epythet quickstart . --ignore tests/ scrap/ examples/
 ```

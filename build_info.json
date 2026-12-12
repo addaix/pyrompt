@@ -1,34 +1,34 @@
 {
   "schema_version": 1,
-  "built_at": "2026-12-12T09:56:36Z",
+  "built_at": "2026-12-12T11:28:25Z",
   "package": {
     "name": "pyrompt",
-    "version": "0.0.15",
+    "version": "0.0.16",
     "display_name": "pyrompt",
     "source": "pyproject.toml"
   },
   "git": {
     "available": true,
-    "commit": "4f7596ec031662226f321c8d8efefe1e8bbc0351",
-    "short_commit": "4f7596e",
+    "commit": "5053262a20ca992c51404df4f4fa8c679bfcbc93",
+    "short_commit": "5053262",
     "branch": "main",
     "tags": [
-      "0.0.15"
+      "0.0.16"
     ],
     "dirty": false,
     "remote_url": "https://github.com/addaix/pyrompt",
-    "commit_url": "https://github.com/addaix/pyrompt/commit/4f7596ec031662226f321c8d8efefe1e8bbc0351",
+    "commit_url": "https://github.com/addaix/pyrompt/commit/5053262a20ca992c51404df4f4fa8c679bfcbc93",
     "error": null
   },
   "ci": {
     "provider": "github",
     "repository": "addaix/pyrompt",
-    "sha": "d46aa6c6031a92e660407227590a8352beb90628",
+    "sha": "b6d552f835cfa87692a33bb52bfe2761bc43764d",
     "sha_in_history": true,
     "ref": "refs/heads/main",
     "ref_name": "main",
-    "run_id": "48960249209",
-    "run_url": "https://github.com/addaix/pyrompt/actions/runs/48960249209",
+    "run_id": "48968607012",
+    "run_url": "https://github.com/addaix/pyrompt/actions/runs/48968607012",
     "server_url": "https://github.com"
   },
   "tools": {
@@ -63,13 +63,15 @@
   "pypi": {
     "checked": true,
     "latest": "0.0.15",
-    "relation": "same",
+    "relation": "ahead",
     "error": null
   },
-  "reproduce": "git clone https://github.com/addaix/pyrompt && cd pyrompt\ngit checkout 4f7596ec031662226f321c8d8efefe1e8bbc0351\npip install \"epythet==0.2.26\"\nepythet quickstart . --ignore tests/ scrap/ examples/",
+  "reproduce": "git clone https://github.com/addaix/pyrompt && cd pyrompt\ngit checkout 5053262a20ca992c51404df4f4fa8c679bfcbc93\npip install \"epythet==0.2.26\"\nepythet quickstart . --ignore tests/ scrap/ examples/",
   "warnings": [],
   "alignment": {
-    "aligned": true,
-    "notes": []
+    "aligned": false,
+    "notes": [
+      "The documented version (0.0.16) is ahead of the latest release on PyPI (0.0.15): these docs describe unreleased code."
+    ]
   }
 }

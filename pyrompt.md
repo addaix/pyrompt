@@ -1,4 +1,4 @@
-> built 2026-12-12 09:56 UTC from 4f7596e (main) · pyrompt 0.0.15. Details: build_info.json
+> built 2026-12-12 11:28 UTC from 5053262 (main) · pyrompt 0.0.16. Details: build_info.json
 
 # index.html.md
 
@@ -17,7 +17,7 @@
 - 🔌 Extend with custom template languages via plugin system
 - 🔍 Search prompts semantically using embeddings
 - 🌐 Share and discover prompt collections via GitHub
-- 🎯 Create AI-enabled functions from templates using `oa.prompt_function`
+- 🎯 Create AI-enabled functions from templates using `aix.prompt_func` (the `ai` extra)
 - 💾 Store prompts locally, on GitHub, or custom backends
 - 🏗️ Build composable prompt management systems
 
@@ -69,8 +69,7 @@ pip install pyrompt[ai]
 
 - `dol` - Storage abstractions (Mapping/MutableMapping interfaces)
 - `aix` (optional, the `ai` extra) - LLM generation (`aix.prompt_func`)
-- `oa` (optional) - embeddings for semantic search
-- `i2` - Function signature manipulation and wrapping
+- `aix` or `oa` (optional) - embeddings for semantic search (`oa` is tried first, then `aix`; or pass `embeddings=`)
 - `jinja2` (optional) - Jinja2 templating support
 - `pystache` (optional) - Mustache templating support
 - `imbed` (optional) - Advanced semantic search
@@ -246,26 +245,20 @@ entities = extract(text="Alice works at Google in New York.")
 
 ### Using PromptFuncs for Collections
 
+`create_prompt_functions` builds an `aix.PromptFuncs` collection with one AI function per template (needs the `ai` extra):
+
 ```python
-from oa import PromptFuncs
+from pyrompt import TemplateCollection
 
-# Create a collection of AI-enabled functions
-funcs = PromptFuncs(
-    template_store=templates,
-    # Automatically creates functions for all templates
-)
+templates = TemplateCollection("my_templates")
+templates["haiku.txt"] = "Write a haiku about {subject}. Only output the haiku."
+templates["summarize.txt"] = "Summarize this in {n_words} words: {text}"
 
-# Or from a dict
-funcs = PromptFuncs(
-    template_store={
-        "haiku": "Write a haiku about {subject}. Only output the haiku.",
-        "summarize": "Summarize this in {n_words} words: {text}",
-    }
-)
-
-# Use them
-print(funcs.haiku(subject="Python"))
-print(funcs.summarize(text="Long text...", n_words="50"))
+funcs = (
+    templates.create_prompt_functions()
+)  # model="..." and other kwargs apply to every function
+print(funcs["haiku.txt"](subject="Python"))
+print(funcs["summarize.txt"](text="Long text...", n_words="50"))
 ```
 
 ## Storage Locations
@@ -344,7 +337,7 @@ prompts["python_expert"] = "You are a Python programming expert."
 prompts["data_viz"] = "You specialize in data visualizations."
 prompts["ml_engineer"] = "You are a machine learning engineer."
 
-# Build semantic index (uses oa.embeddings)
+# Build semantic index (embeddings from `oa` or `aix`, whichever is installed)
 index = SemanticIndex(prompts)
 
 # Search semantically
@@ -358,7 +351,7 @@ for name, score in results:
 For large collections:
 
 ```python
-from oa.batch_embeddings import compute_embeddings
+from oa.batch_embeddings import compute_embeddings  # needs `oa`: pip install oa
 
 prompt_keys = list(prompts.keys())
 prompt_texts = [prompts[k] for k in prompt_keys]
@@ -511,14 +504,11 @@ Following `i2mint` philosophy, `pyrompt`:
 
 - `dol`: Storage abstractions and key-value transformations
   - `dol.Files`, `dol.wrap_kvs`, `dol.filt_iter`, `dol.KeyCodecs`
-- `i2`: Function manipulation and signature handling
-  - `i2.Sig`, `i2.Wrapper`, `i2.signatures`
-- `oa`: AI operations
-  - `oa.prompt_function`, `oa.prompt_json_function`
-  - `oa.embeddings`, `oa.PromptFuncs`
 
 **Optional integrations:**
 
+- `aix` (the `ai` extra): LLM generation, `aix.prompt_func` and `aix.PromptFuncs`
+- `oa` or `aix`: embeddings for semantic search; `oa.batch_embeddings` for large collections
 - `imbed`: Semantic search and clustering
 - `jinja2`: Advanced templating
 - `pystache`: Mustache templates
@@ -570,9 +560,9 @@ MIT License - See LICENSE file for details
 
 - 🎨 Multiple template formats (Format, Jinja2, Mustache, extensible)
 - 🔌 Plugin architecture for custom engines
-- 🤖 Direct integration with `oa.prompt_function` and `oa.prompt_json_function`
+- 🤖 AI functions from templates through `aix.prompt_func` (the `ai` extra)
 - 📦 Clean storage via `dol` abstractions
-- 🔍 Semantic search with `oa.embeddings`
+- 🔍 Semantic search with embeddings from `oa` or `aix`
 - 🌐 GitHub sharing and discovery
 - 🏗️ Built on `i2mint` principles: facades, composition, extensibility
 
@@ -2641,18 +2631,20 @@ Validate a template string.
 
 # About this build
 
-This documentation was built on **2026-12-12 09:56 UTC** from commit <a href="https://github.com/addaix/pyrompt/commit/4f7596ec031662226f321c8d8efefe1e8bbc0351"><code>4f7596e</code></a> on branch <code>main</code>, for **pyrompt 0.0.15** (from <code>pyproject.toml</code>).
+This documentation was built on **2026-12-12 11:28 UTC** from commit <a href="https://github.com/addaix/pyrompt/commit/5053262a20ca992c51404df4f4fa8c679bfcbc93"><code>5053262</code></a> on branch <code>main</code>, for **pyrompt 0.0.16** (from <code>pyproject.toml</code>).
 
-#### NOTE
-Nothing suggests a mismatch: the tree was clean at the commit above, and the documented version is the one on PyPI.
+#### WARNING
+The documentation and the package may be misaligned:
+
+- The documented version (0.0.16) is ahead of the latest release on PyPI (0.0.15): these docs describe unreleased code.
 
 ## Source
 
 |                     |                                                                                                                                                       |
 |---------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------|
-| Commit              | <a href="https://github.com/addaix/pyrompt/commit/4f7596ec031662226f321c8d8efefe1e8bbc0351"><code>4f7596ec031662226f321c8d8efefe1e8bbc0351</code></a> |
+| Commit              | <a href="https://github.com/addaix/pyrompt/commit/5053262a20ca992c51404df4f4fa8c679bfcbc93"><code>5053262a20ca992c51404df4f4fa8c679bfcbc93</code></a> |
 | Branch              | <code>main</code>                                                                                                                                     |
-| Tags at this commit | <code>0.0.15</code>                                                                                                                                   |
+| Tags at this commit | <code>0.0.16</code>                                                                                                                                   |
 | Working tree        | clean                                                                                                                                                 |
 | Remote              | <code>https://github.com/addaix/pyrompt</code>                                                                                                        |
 
@@ -2661,9 +2653,9 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 |              |                                                                                            |
 |--------------|--------------------------------------------------------------------------------------------|
 | Repository   | <code>addaix/pyrompt</code>                                                                |
-| Run          | <a href="https://github.com/addaix/pyrompt/actions/runs/48960249209">48960249209</a>       |
+| Run          | <a href="https://github.com/addaix/pyrompt/actions/runs/48968607012">48968607012</a>       |
 | Ref          | <code>refs/heads/main</code>                                                               |
-| Event commit | <code>d46aa6c6031a92e660407227590a8352beb90628</code> (in the history of the built commit) |
+| Event commit | <code>b6d552f835cfa87692a33bb52bfe2761bc43764d</code> (in the history of the built commit) |
 
 ## Tools
 
@@ -2688,13 +2680,13 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 
 ## Package on PyPI
 
-Latest release: <a href="https://pypi.org/project/pyrompt/0.0.15/">0.0.15</a>, the same as the documented version.
+Latest release: <a href="https://pypi.org/project/pyrompt/0.0.15/">0.0.15</a>, older than the documented version (0.0.16).
 
 ## Reproduce
 
 ```bash
 git clone https://github.com/addaix/pyrompt && cd pyrompt
-git checkout 4f7596ec031662226f321c8d8efefe1e8bbc0351
+git checkout 5053262a20ca992c51404df4f4fa8c679bfcbc93
 pip install "epythet==0.2.26"
 epythet quickstart . --ignore tests/ scrap/ examples/
 ```
