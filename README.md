@@ -246,7 +246,9 @@ templates = TemplateCollection("my_templates")
 templates["haiku.txt"] = "Write a haiku about {subject}. Only output the haiku."
 templates["summarize.txt"] = "Summarize this in {n_words} words: {text}"
 
-funcs = templates.create_prompt_functions()  # model="..." and other kwargs apply to every function
+funcs = (
+    templates.create_prompt_functions()
+)  # model="..." and other kwargs apply to every function
 print(funcs["haiku.txt"](subject="Python"))
 print(funcs["summarize.txt"](text="Long text...", n_words="50"))
 ```
