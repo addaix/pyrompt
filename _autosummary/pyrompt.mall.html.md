@@ -9,7 +9,7 @@ Provides nested access: mall[‘collection_name’][‘prompt_key’]
 | [`PromptMall`](#pyrompt.mall.PromptMall)(workspace_name, \*[, base_path, ...])   | Collection of collections - a "mall" of stores.   |
 |-----------------------------------------------------------------------------------------------------|---------------------------------------------------|
 
-### *class* pyrompt.mall.PromptMall(workspace_name, , base_path=None, collection_names=None, with_metadata=False)
+### *class* pyrompt.mall.PromptMall(workspace_name, `*`, base_path=None, collection_names=None, with_metadata=False)
 
 Bases: [`Mapping`](https://docs.python.org/3/library/collections.abc.html#collections.abc.Mapping)
 

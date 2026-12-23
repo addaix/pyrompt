@@ -215,127 +215,146 @@ data-aria-dark="Switch to auto color mode">
 
 </span><span data-line="83">
 </span><span data-line="84">
+</span><span data-line="85"><span class="c1"># Accepted even when the engine's own package is not installed</span>
+</span><span data-line="86"><span class="n">_BUILTIN_TEMPLATE_EXTENSIONS</span> <span class="o">=</span> <span class="p">(</span><span class="s2">".txt"</span><span class="p">,</span> <span class="s2">".jinja2"</span><span class="p">,</span> <span class="s2">".j2"</span><span class="p">,</span> <span class="s2">".jinja"</span><span class="p">,</span> <span class="s2">".mustache"</span><span class="p">,</span> <span class="s2">".hbs"</span><span class="p">)</span>
+</span><span data-line="87">
+</span><span data-line="88">
+</span><span data-line="89"><span class="k">def</span><span class="w"> </span><span class="nf">_is_template_key</span><span class="p">(</span><span class="n">key</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
+</span><span data-line="90"><span class="w">    </span><span class="sd">"""Whether ``key`` names a template: an engine's extension, or no extension at all.</span>
+</span><span data-line="91">
+</span><span data-line="92"><span class="sd">    &gt;&gt;&gt; [k for k in ('a.txt', 'a.j2', 'greeting', 'a.png', '.DS_Store') if _is_template_key(k)]</span>
+</span><span data-line="93"><span class="sd">    ['a.txt', 'a.j2', 'greeting']</span>
+</span><span data-line="94"><span class="sd">    """</span>
+</span><span data-line="95">    <span class="kn">from</span><span class="w"> </span><span class="nn">pyrompt.engines</span><span class="w"> </span><span class="kn">import</span> <span class="n">_ENGINE_REGISTRY</span>  <span class="c1"># read at each call: it can grow</span>
+</span><span data-line="96">
+</span><span data-line="97">    <span class="n">registered</span> <span class="o">=</span> <span class="p">(</span><span class="n">e</span> <span class="k">for</span> <span class="n">engine</span> <span class="ow">in</span> <span class="n">_ENGINE_REGISTRY</span><span class="o">.</span><span class="n">values</span><span class="p">()</span> <span class="k">for</span> <span class="n">e</span> <span class="ow">in</span> <span class="n">engine</span><span class="o">.</span><span class="n">extensions</span><span class="p">)</span>
+</span><span data-line="98">    <span class="n">extensions</span> <span class="o">=</span> <span class="p">{</span><span class="o">*</span><span class="n">_BUILTIN_TEMPLATE_EXTENSIONS</span><span class="p">,</span> <span class="o">*</span><span class="n">registered</span><span class="p">}</span> <span class="o">-</span> <span class="p">{</span><span class="s2">""</span><span class="p">}</span>
+</span><span data-line="99">    <span class="k">return</span> <span class="n">key</span><span class="o">.</span><span class="n">endswith</span><span class="p">(</span><span class="nb">tuple</span><span class="p">(</span><span class="n">extensions</span><span class="p">))</span> <span class="ow">or</span> <span class="s2">"."</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">key</span>
+</span><span data-line="100">
+</span><span data-line="101">
 <div class="viewcode-block" id="mk_template_store">
 <a class="viewcode-back" href="../../_autosummary/pyrompt.stores.html#pyrompt.mk_template_store">[docs]</a>
-</span><span data-line="85"><span class="k">def</span><span class="w"> </span><span class="nf">mk_template_store</span><span class="p">(</span><span class="n">rootdir</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">extensions</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">list</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">):</span>
-</span><span data-line="86"><span class="w">    </span><span class="sd">"""</span>
-</span><span data-line="87"><span class="sd">    Create a template store that handles multiple extensions.</span>
-</span><span data-line="88">
-</span><span data-line="89"><span class="sd">    Keeps the extension in the key so we can detect template engine.</span>
-</span><span data-line="90">
-</span><span data-line="91"><span class="sd">    Args:</span>
-</span><span data-line="92"><span class="sd">        rootdir: Directory to store templates</span>
-</span><span data-line="93"><span class="sd">        extensions: List of extensions to support (with dots)</span>
-</span><span data-line="94"><span class="sd">                   Defaults to ['.txt', '.jinja2', '.j2', '.jinja', '.mustache', '.hbs']</span>
-</span><span data-line="95">
-</span><span data-line="96"><span class="sd">    Returns:</span>
-</span><span data-line="97"><span class="sd">        MutableMapping[str, str] with file-backed storage</span>
-</span><span data-line="98">
-</span><span data-line="99"><span class="sd">    Example:</span>
-</span><span data-line="100"><span class="sd">        &gt;&gt;&gt; store = mk_template_store('/tmp/templates')</span>
-</span><span data-line="101"><span class="sd">        &gt;&gt;&gt; store['greeting.jinja2'] = "Hello {{ name }}!"</span>
-</span><span data-line="102"><span class="sd">        &gt;&gt;&gt; store['simple.txt'] = "Hello {name}!"</span>
-</span><span data-line="103"><span class="sd">    """</span>
-</span><span data-line="104">    <span class="c1"># Ensure directory exists</span>
-</span><span data-line="105">    <span class="n">Path</span><span class="p">(</span><span class="n">rootdir</span><span class="p">)</span><span class="o">.</span><span class="n">mkdir</span><span class="p">(</span><span class="n">parents</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">exist_ok</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
-</span><span data-line="106">
-</span><span data-line="107">    <span class="k">if</span> <span class="n">extensions</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
-</span><span data-line="108">        <span class="n">extensions</span> <span class="o">=</span> <span class="p">[</span><span class="s2">".txt"</span><span class="p">,</span> <span class="s2">".jinja2"</span><span class="p">,</span> <span class="s2">".j2"</span><span class="p">,</span> <span class="s2">".jinja"</span><span class="p">,</span> <span class="s2">".mustache"</span><span class="p">,</span> <span class="s2">".hbs"</span><span class="p">]</span>
-</span><span data-line="109">
-</span><span data-line="110">    <span class="c1"># Start with text files</span>
-</span><span data-line="111">    <span class="n">base</span> <span class="o">=</span> <span class="n">TextFiles</span><span class="p">(</span><span class="n">rootdir</span><span class="p">,</span> <span class="n">max_levels</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span>
-</span><span data-line="112">
-</span><span data-line="113">    <span class="c1"># Filter for template extensions. ``filt_iter.suffixes(...)`` is a store</span>
-</span><span data-line="114">    <span class="c1"># *decorator* (takes an iterable of suffixes), applied to the base store.</span>
-</span><span data-line="115">    <span class="n">filtered</span> <span class="o">=</span> <span class="n">filt_iter</span><span class="o">.</span><span class="n">suffixes</span><span class="p">(</span><span class="n">extensions</span><span class="p">)(</span><span class="n">base</span><span class="p">)</span>
+</span><span data-line="102"><span class="k">def</span><span class="w"> </span><span class="nf">mk_template_store</span><span class="p">(</span><span class="n">rootdir</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">extensions</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">list</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">):</span>
+</span><span data-line="103"><span class="w">    </span><span class="sd">"""</span>
+</span><span data-line="104"><span class="sd">    Create a template store that handles multiple extensions.</span>
+</span><span data-line="105">
+</span><span data-line="106"><span class="sd">    Keeps the extension in the key so we can detect template engine.</span>
+</span><span data-line="107">
+</span><span data-line="108"><span class="sd">    Args:</span>
+</span><span data-line="109"><span class="sd">        rootdir: Directory to store templates</span>
+</span><span data-line="110"><span class="sd">        extensions: List of extensions to support (with dots). Default: those of the</span>
+</span><span data-line="111"><span class="sd">                   built-in engines and of every registered one (also one registered</span>
+</span><span data-line="112"><span class="sd">                   after the store is made), and a key without an extension.</span>
+</span><span data-line="113">
+</span><span data-line="114"><span class="sd">    Returns:</span>
+</span><span data-line="115"><span class="sd">        MutableMapping[str, str] with file-backed storage</span>
 </span><span data-line="116">
-</span><span data-line="117">    <span class="c1"># Add tab completion (keep extensions visible)</span>
-</span><span data-line="118">    <span class="k">return</span> <span class="n">add_ipython_key_completions</span><span class="p">(</span><span class="n">filtered</span><span class="p">)</span></div>
+</span><span data-line="117"><span class="sd">    Example:</span>
+</span><span data-line="118"><span class="sd">        &gt;&gt;&gt; store = mk_template_store('/tmp/templates')</span>
+</span><span data-line="119"><span class="sd">        &gt;&gt;&gt; store['greeting.jinja2'] = "Hello {{ name }}!"</span>
+</span><span data-line="120"><span class="sd">        &gt;&gt;&gt; store['simple.txt'] = "Hello {name}!"</span>
+</span><span data-line="121"><span class="sd">        &gt;&gt;&gt; store['greeting'] = "Hello {name}!"</span>
+</span><span data-line="122"><span class="sd">    """</span>
+</span><span data-line="123">    <span class="c1"># Ensure directory exists</span>
+</span><span data-line="124">    <span class="n">Path</span><span class="p">(</span><span class="n">rootdir</span><span class="p">)</span><span class="o">.</span><span class="n">mkdir</span><span class="p">(</span><span class="n">parents</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">exist_ok</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+</span><span data-line="125">
+</span><span data-line="126">    <span class="c1"># Start with text files</span>
+</span><span data-line="127">    <span class="n">base</span> <span class="o">=</span> <span class="n">TextFiles</span><span class="p">(</span><span class="n">rootdir</span><span class="p">,</span> <span class="n">max_levels</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span>
+</span><span data-line="128">
+</span><span data-line="129">    <span class="c1"># Filter for template extensions. ``filt_iter.suffixes(...)`` and</span>
+</span><span data-line="130">    <span class="c1"># ``filt_iter(filt=...)`` are store *decorators*, applied to the base store.</span>
+</span><span data-line="131">    <span class="k">if</span> <span class="n">extensions</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+</span><span data-line="132">        <span class="n">filtered</span> <span class="o">=</span> <span class="n">filt_iter</span><span class="p">(</span><span class="n">filt</span><span class="o">=</span><span class="n">_is_template_key</span><span class="p">)(</span><span class="n">base</span><span class="p">)</span>
+</span><span data-line="133">    <span class="k">else</span><span class="p">:</span>
+</span><span data-line="134">        <span class="n">filtered</span> <span class="o">=</span> <span class="n">filt_iter</span><span class="o">.</span><span class="n">suffixes</span><span class="p">(</span><span class="n">extensions</span><span class="p">)(</span><span class="n">base</span><span class="p">)</span>
+</span><span data-line="135">
+</span><span data-line="136">    <span class="c1"># Add tab completion (keep extensions visible)</span>
+</span><span data-line="137">    <span class="k">return</span> <span class="n">add_ipython_key_completions</span><span class="p">(</span><span class="n">filtered</span><span class="p">)</span></div>
 
-</span><span data-line="119">
-</span><span data-line="120">
+</span><span data-line="138">
+</span><span data-line="139">
 <div class="viewcode-block" id="mk_metadata_store">
 <a class="viewcode-back" href="../../_autosummary/pyrompt.stores.html#pyrompt.mk_metadata_store">[docs]</a>
-</span><span data-line="121"><span class="k">def</span><span class="w"> </span><span class="nf">mk_metadata_store</span><span class="p">(</span><span class="n">rootdir</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">for_type</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"prompts"</span><span class="p">):</span>
-</span><span data-line="122"><span class="w">    </span><span class="sd">"""</span>
-</span><span data-line="123"><span class="sd">    Create a JSON metadata store.</span>
-</span><span data-line="124">
-</span><span data-line="125"><span class="sd">    Args:</span>
-</span><span data-line="126"><span class="sd">        rootdir: Directory to store metadata</span>
-</span><span data-line="127"><span class="sd">        for_type: Type of metadata (just for documentation)</span>
-</span><span data-line="128">
-</span><span data-line="129"><span class="sd">    Returns:</span>
-</span><span data-line="130"><span class="sd">        MutableMapping[str, dict] with JSON file storage</span>
-</span><span data-line="131">
-</span><span data-line="132"><span class="sd">    Example:</span>
-</span><span data-line="133"><span class="sd">        &gt;&gt;&gt; store = mk_metadata_store('/tmp/meta')</span>
-</span><span data-line="134"><span class="sd">        &gt;&gt;&gt; store['greeting'] = {'author': 'thor', 'version': '1.0'}</span>
-</span><span data-line="135"><span class="sd">        &gt;&gt;&gt; meta = store['greeting']</span>
-</span><span data-line="136"><span class="sd">    """</span>
-</span><span data-line="137">    <span class="c1"># Ensure directory exists</span>
-</span><span data-line="138">    <span class="n">Path</span><span class="p">(</span><span class="n">rootdir</span><span class="p">)</span><span class="o">.</span><span class="n">mkdir</span><span class="p">(</span><span class="n">parents</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">exist_ok</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
-</span><span data-line="139">
-</span><span data-line="140">    <span class="c1"># JsonFiles already handles JSON serialization</span>
-</span><span data-line="141">    <span class="k">return</span> <span class="n">JsonFiles</span><span class="p">(</span><span class="n">rootdir</span><span class="p">,</span> <span class="n">max_levels</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span></div>
-
-</span><span data-line="142">
+</span><span data-line="140"><span class="k">def</span><span class="w"> </span><span class="nf">mk_metadata_store</span><span class="p">(</span><span class="n">rootdir</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">for_type</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"prompts"</span><span class="p">):</span>
+</span><span data-line="141"><span class="w">    </span><span class="sd">"""</span>
+</span><span data-line="142"><span class="sd">    Create a JSON metadata store.</span>
 </span><span data-line="143">
+</span><span data-line="144"><span class="sd">    Args:</span>
+</span><span data-line="145"><span class="sd">        rootdir: Directory to store metadata</span>
+</span><span data-line="146"><span class="sd">        for_type: Type of metadata (just for documentation)</span>
+</span><span data-line="147">
+</span><span data-line="148"><span class="sd">    Returns:</span>
+</span><span data-line="149"><span class="sd">        MutableMapping[str, dict] with JSON file storage</span>
+</span><span data-line="150">
+</span><span data-line="151"><span class="sd">    Example:</span>
+</span><span data-line="152"><span class="sd">        &gt;&gt;&gt; store = mk_metadata_store('/tmp/meta')</span>
+</span><span data-line="153"><span class="sd">        &gt;&gt;&gt; store['greeting'] = {'author': 'thor', 'version': '1.0'}</span>
+</span><span data-line="154"><span class="sd">        &gt;&gt;&gt; meta = store['greeting']</span>
+</span><span data-line="155"><span class="sd">    """</span>
+</span><span data-line="156">    <span class="c1"># Ensure directory exists</span>
+</span><span data-line="157">    <span class="n">Path</span><span class="p">(</span><span class="n">rootdir</span><span class="p">)</span><span class="o">.</span><span class="n">mkdir</span><span class="p">(</span><span class="n">parents</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">exist_ok</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+</span><span data-line="158">
+</span><span data-line="159">    <span class="c1"># JsonFiles already handles JSON serialization</span>
+</span><span data-line="160">    <span class="k">return</span> <span class="n">JsonFiles</span><span class="p">(</span><span class="n">rootdir</span><span class="p">,</span> <span class="n">max_levels</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span></div>
+
+</span><span data-line="161">
+</span><span data-line="162">
 <div class="viewcode-block" id="mk_collection_path">
 <a class="viewcode-back" href="../../_autosummary/pyrompt.stores.html#pyrompt.mk_collection_path">[docs]</a>
-</span><span data-line="144"><span class="k">def</span><span class="w"> </span><span class="nf">mk_collection_path</span><span class="p">(</span><span class="n">collection_name</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">base_path</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Path</span><span class="p">:</span>
-</span><span data-line="145"><span class="w">    </span><span class="sd">"""</span>
-</span><span data-line="146"><span class="sd">    Get the path for a collection.</span>
-</span><span data-line="147">
-</span><span data-line="148"><span class="sd">    Args:</span>
-</span><span data-line="149"><span class="sd">        collection_name: Name of the collection</span>
-</span><span data-line="150"><span class="sd">        base_path: Optional base path (uses default if None)</span>
-</span><span data-line="151">
-</span><span data-line="152"><span class="sd">    Returns:</span>
-</span><span data-line="153"><span class="sd">        Path object for the collection directory</span>
-</span><span data-line="154"><span class="sd">    """</span>
-</span><span data-line="155">    <span class="k">if</span> <span class="n">base_path</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
-</span><span data-line="156">        <span class="n">base_path</span> <span class="o">=</span> <span class="n">get_default_base_path</span><span class="p">()</span>
-</span><span data-line="157">
-</span><span data-line="158">    <span class="n">base_path</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">getenv</span><span class="p">(</span><span class="s2">"PYROMPT_DATA_DIR"</span><span class="p">,</span> <span class="n">base_path</span><span class="p">)</span>
-</span><span data-line="159">
-</span><span data-line="160">    <span class="n">collection_path</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="n">base_path</span><span class="p">)</span> <span class="o">/</span> <span class="s2">"collections"</span> <span class="o">/</span> <span class="n">collection_name</span>
-</span><span data-line="161">    <span class="k">return</span> <span class="n">collection_path</span></div>
+</span><span data-line="163"><span class="k">def</span><span class="w"> </span><span class="nf">mk_collection_path</span><span class="p">(</span><span class="n">collection_name</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">base_path</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Path</span><span class="p">:</span>
+</span><span data-line="164"><span class="w">    </span><span class="sd">"""</span>
+</span><span data-line="165"><span class="sd">    Get the path for a collection.</span>
+</span><span data-line="166">
+</span><span data-line="167"><span class="sd">    Args:</span>
+</span><span data-line="168"><span class="sd">        collection_name: Name of the collection</span>
+</span><span data-line="169"><span class="sd">        base_path: Optional base path (uses default if None)</span>
+</span><span data-line="170">
+</span><span data-line="171"><span class="sd">    Returns:</span>
+</span><span data-line="172"><span class="sd">        Path object for the collection directory</span>
+</span><span data-line="173"><span class="sd">    """</span>
+</span><span data-line="174">    <span class="k">if</span> <span class="n">base_path</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+</span><span data-line="175">        <span class="n">base_path</span> <span class="o">=</span> <span class="n">get_default_base_path</span><span class="p">()</span>
+</span><span data-line="176">
+</span><span data-line="177">    <span class="n">base_path</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">getenv</span><span class="p">(</span><span class="s2">"PYROMPT_DATA_DIR"</span><span class="p">,</span> <span class="n">base_path</span><span class="p">)</span>
+</span><span data-line="178">
+</span><span data-line="179">    <span class="n">collection_path</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="n">base_path</span><span class="p">)</span> <span class="o">/</span> <span class="s2">"collections"</span> <span class="o">/</span> <span class="n">collection_name</span>
+</span><span data-line="180">    <span class="k">return</span> <span class="n">collection_path</span></div>
 
-</span><span data-line="162">
-</span><span data-line="163">
-</span><span data-line="164"><span class="c1"># Utility function to create all stores for a collection</span>
+</span><span data-line="181">
+</span><span data-line="182">
+</span><span data-line="183"><span class="c1"># Utility function to create all stores for a collection</span>
 <div class="viewcode-block" id="mk_collection_stores">
 <a class="viewcode-back" href="../../_autosummary/pyrompt.stores.html#pyrompt.mk_collection_stores">[docs]</a>
-</span><span data-line="165"><span class="k">def</span><span class="w"> </span><span class="nf">mk_collection_stores</span><span class="p">(</span>
-</span><span data-line="166">    <span class="n">collection_name</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">base_path</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">create_metadata</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span>
-</span><span data-line="167"><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">:</span>
-</span><span data-line="168"><span class="w">    </span><span class="sd">"""</span>
-</span><span data-line="169"><span class="sd">    Create all stores for a collection.</span>
-</span><span data-line="170">
-</span><span data-line="171"><span class="sd">    Args:</span>
-</span><span data-line="172"><span class="sd">        collection_name: Name of the collection</span>
-</span><span data-line="173"><span class="sd">        base_path: Optional base path</span>
-</span><span data-line="174"><span class="sd">        create_metadata: Whether to create metadata stores</span>
-</span><span data-line="175">
-</span><span data-line="176"><span class="sd">    Returns:</span>
-</span><span data-line="177"><span class="sd">        Dict with keys: 'prompts', 'templates', and optionally 'prompt_meta', 'template_meta'</span>
-</span><span data-line="178"><span class="sd">    """</span>
-</span><span data-line="179">    <span class="n">collection_path</span> <span class="o">=</span> <span class="n">mk_collection_path</span><span class="p">(</span><span class="n">collection_name</span><span class="p">,</span> <span class="n">base_path</span><span class="p">)</span>
-</span><span data-line="180">
-</span><span data-line="181">    <span class="n">stores</span> <span class="o">=</span> <span class="p">{</span>
-</span><span data-line="182">        <span class="s2">"prompts"</span><span class="p">:</span> <span class="n">mk_prompt_store</span><span class="p">(</span><span class="nb">str</span><span class="p">(</span><span class="n">collection_path</span> <span class="o">/</span> <span class="s2">"prompts"</span><span class="p">)),</span>
-</span><span data-line="183">        <span class="s2">"templates"</span><span class="p">:</span> <span class="n">mk_template_store</span><span class="p">(</span><span class="nb">str</span><span class="p">(</span><span class="n">collection_path</span> <span class="o">/</span> <span class="s2">"templates"</span><span class="p">)),</span>
-</span><span data-line="184">    <span class="p">}</span>
-</span><span data-line="185">
-</span><span data-line="186">    <span class="k">if</span> <span class="n">create_metadata</span><span class="p">:</span>
-</span><span data-line="187">        <span class="n">stores</span><span class="p">[</span><span class="s2">"prompt_meta"</span><span class="p">]</span> <span class="o">=</span> <span class="n">mk_metadata_store</span><span class="p">(</span>
-</span><span data-line="188">            <span class="nb">str</span><span class="p">(</span><span class="n">collection_path</span> <span class="o">/</span> <span class="s2">"_prompt_meta"</span><span class="p">),</span> <span class="n">for_type</span><span class="o">=</span><span class="s2">"prompts"</span>
-</span><span data-line="189">        <span class="p">)</span>
-</span><span data-line="190">        <span class="n">stores</span><span class="p">[</span><span class="s2">"template_meta"</span><span class="p">]</span> <span class="o">=</span> <span class="n">mk_metadata_store</span><span class="p">(</span>
-</span><span data-line="191">            <span class="nb">str</span><span class="p">(</span><span class="n">collection_path</span> <span class="o">/</span> <span class="s2">"_template_meta"</span><span class="p">),</span> <span class="n">for_type</span><span class="o">=</span><span class="s2">"templates"</span>
-</span><span data-line="192">        <span class="p">)</span>
-</span><span data-line="193">
-</span><span data-line="194">    <span class="k">return</span> <span class="n">stores</span></div>
+</span><span data-line="184"><span class="k">def</span><span class="w"> </span><span class="nf">mk_collection_stores</span><span class="p">(</span>
+</span><span data-line="185">    <span class="n">collection_name</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">base_path</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">create_metadata</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span>
+</span><span data-line="186"><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">:</span>
+</span><span data-line="187"><span class="w">    </span><span class="sd">"""</span>
+</span><span data-line="188"><span class="sd">    Create all stores for a collection.</span>
+</span><span data-line="189">
+</span><span data-line="190"><span class="sd">    Args:</span>
+</span><span data-line="191"><span class="sd">        collection_name: Name of the collection</span>
+</span><span data-line="192"><span class="sd">        base_path: Optional base path</span>
+</span><span data-line="193"><span class="sd">        create_metadata: Whether to create metadata stores</span>
+</span><span data-line="194">
+</span><span data-line="195"><span class="sd">    Returns:</span>
+</span><span data-line="196"><span class="sd">        Dict with keys: 'prompts', 'templates', and optionally 'prompt_meta', 'template_meta'</span>
+</span><span data-line="197"><span class="sd">    """</span>
+</span><span data-line="198">    <span class="n">collection_path</span> <span class="o">=</span> <span class="n">mk_collection_path</span><span class="p">(</span><span class="n">collection_name</span><span class="p">,</span> <span class="n">base_path</span><span class="p">)</span>
+</span><span data-line="199">
+</span><span data-line="200">    <span class="n">stores</span> <span class="o">=</span> <span class="p">{</span>
+</span><span data-line="201">        <span class="s2">"prompts"</span><span class="p">:</span> <span class="n">mk_prompt_store</span><span class="p">(</span><span class="nb">str</span><span class="p">(</span><span class="n">collection_path</span> <span class="o">/</span> <span class="s2">"prompts"</span><span class="p">)),</span>
+</span><span data-line="202">        <span class="s2">"templates"</span><span class="p">:</span> <span class="n">mk_template_store</span><span class="p">(</span><span class="nb">str</span><span class="p">(</span><span class="n">collection_path</span> <span class="o">/</span> <span class="s2">"templates"</span><span class="p">)),</span>
+</span><span data-line="203">    <span class="p">}</span>
+</span><span data-line="204">
+</span><span data-line="205">    <span class="k">if</span> <span class="n">create_metadata</span><span class="p">:</span>
+</span><span data-line="206">        <span class="n">stores</span><span class="p">[</span><span class="s2">"prompt_meta"</span><span class="p">]</span> <span class="o">=</span> <span class="n">mk_metadata_store</span><span class="p">(</span>
+</span><span data-line="207">            <span class="nb">str</span><span class="p">(</span><span class="n">collection_path</span> <span class="o">/</span> <span class="s2">"_prompt_meta"</span><span class="p">),</span> <span class="n">for_type</span><span class="o">=</span><span class="s2">"prompts"</span>
+</span><span data-line="208">        <span class="p">)</span>
+</span><span data-line="209">        <span class="n">stores</span><span class="p">[</span><span class="s2">"template_meta"</span><span class="p">]</span> <span class="o">=</span> <span class="n">mk_metadata_store</span><span class="p">(</span>
+</span><span data-line="210">            <span class="nb">str</span><span class="p">(</span><span class="n">collection_path</span> <span class="o">/</span> <span class="s2">"_template_meta"</span><span class="p">),</span> <span class="n">for_type</span><span class="o">=</span><span class="s2">"templates"</span>
+</span><span data-line="211">        <span class="p">)</span>
+</span><span data-line="212">
+</span><span data-line="213">    <span class="k">return</span> <span class="n">stores</span></div>
 
 </span></pre></div>
         </article><button class="back-to-top" type="button">
@@ -364,7 +383,7 @@ data-aria-dark="Switch to auto color mode">
     </div>
   </div>
 </footer>
-      <script src="../../_static/documentation_options.js?v=c7cdf6fe"></script>
+      <script src="../../_static/documentation_options.js?v=63b572e7"></script>
       <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>

@@ -98,8 +98,9 @@ Keeps the extension in the key so we can detect template engine.
 
 * **Parameters:**
   * **rootdir** ([`str`](https://docs.python.org/3/builtins/stdtypes.html#str)) – Directory to store templates
-  * **extensions** ([`Optional`](https://docs.python.org/3/library/typing.html#typing.Optional)[[`list`](https://docs.python.org/3/builtins/stdtypes.html#list)]) – List of extensions to support (with dots)
-    Defaults to [‘.txt’, ‘.jinja2’, ‘.j2’, ‘.jinja’, ‘.mustache’, ‘.hbs’]
+  * **extensions** ([`Optional`](https://docs.python.org/3/library/typing.html#typing.Optional)[[`list`](https://docs.python.org/3/builtins/stdtypes.html#list)]) – List of extensions to support (with dots). Default: those of the
+    built-in engines and of every registered one (also one registered
+    after the store is made), and a key without an extension.
 * **Returns:**
   MutableMapping[str, str] with file-backed storage
 
@@ -109,4 +110,5 @@ Keeps the extension in the key so we can detect template engine.
 >>> store = mk_template_store('/tmp/templates')
 >>> store['greeting.jinja2'] = "Hello {{ name }}!"
 >>> store['simple.txt'] = "Hello {name}!"
+>>> store['greeting'] = "Hello {name}!"
 ```

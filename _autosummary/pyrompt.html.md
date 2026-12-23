@@ -58,7 +58,7 @@ Main Components:
 | [`SemanticIndex`](#pyrompt.SemanticIndex)(collection, \*[, auto_update, ...]) | Semantic search index for prompts/templates.           |
 | [`GitHubPromptCollection`](#pyrompt.GitHubPromptCollection)(repo, \*[, token, ...])    | Prompt collection backed by GitHub repository.         |
 
-### *class* pyrompt.GitHubPromptCollection(repo, , token=None, readonly=True, branch='main', local_cache=None, collection_type='prompts')
+### *class* pyrompt.GitHubPromptCollection(repo, `*`, token=None, readonly=True, branch='main', local_cache=None, collection_type='prompts')
 
 Bases: [`MutableMapping`](https://docs.python.org/3/library/collections.abc.html#collections.abc.MutableMapping)
 
@@ -89,7 +89,7 @@ Push local changes to GitHub.
 * **Raises:**
   [**PermissionError**](https://docs.python.org/3/builtins/exceptions.html#PermissionError) – If collection is readonly
 
-### *class* pyrompt.PromptCollection(collection_name, , base_path=None, with_metadata=False, store_factory=None)
+### *class* pyrompt.PromptCollection(collection_name, `*`, base_path=None, with_metadata=False, store_factory=None)
 
 Bases: [`MutableMapping`](https://docs.python.org/3/library/collections.abc.html#collections.abc.MutableMapping)
 
@@ -109,7 +109,7 @@ You are a helpful assistant.
 1
 ```
 
-### *class* pyrompt.PromptMall(workspace_name, , base_path=None, collection_names=None, with_metadata=False)
+### *class* pyrompt.PromptMall(workspace_name, `*`, base_path=None, collection_names=None, with_metadata=False)
 
 Bases: [`Mapping`](https://docs.python.org/3/library/collections.abc.html#collections.abc.Mapping)
 
@@ -199,7 +199,7 @@ Search across multiple collections.
 
 Get collections.
 
-### *class* pyrompt.SemanticIndex(collection, , auto_update=False, embedding_model='text-embedding-3-small', batch_size=100, embeddings=None)
+### *class* pyrompt.SemanticIndex(collection, `*`, auto_update=False, embedding_model='text-embedding-3-small', batch_size=100, embeddings=None)
 
 Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 
@@ -270,7 +270,7 @@ Search for similar prompts.
 ...     print(f"{key}: {score:.3f}")
 ```
 
-### *class* pyrompt.TemplateCollection(collection_name, , base_path=None, with_metadata=False, default_engine='format')
+### *class* pyrompt.TemplateCollection(collection_name, `*`, base_path=None, with_metadata=False, default_engine='format')
 
 Bases: [`MutableMapping`](https://docs.python.org/3/library/collections.abc.html#collections.abc.MutableMapping)
 
@@ -375,7 +375,8 @@ model/provider is switchable. `aix` is imported lazily, only when called.
   * **\*\*prompt_func_kwargs** – Additional kwargs for `aix.prompt_func`
     (e.g., ‘model’, ‘temperature’, ‘name’)
 * **Returns:**
-  Callable function that invokes the LLM with the rendered template
+  Callable function that invokes the LLM with the rendered template. It takes
+  the template’s fields, whatever its engine (format, Jinja2, Mustache…)
 
 ### Example
 

@@ -1,38 +1,38 @@
 {
   "schema_version": 1,
-  "built_at": "2026-12-12T11:28:25Z",
+  "built_at": "2026-12-23T17:54:44Z",
   "package": {
     "name": "pyrompt",
-    "version": "0.0.16",
+    "version": "0.0.17",
     "display_name": "pyrompt",
     "source": "pyproject.toml"
   },
   "git": {
     "available": true,
-    "commit": "5053262a20ca992c51404df4f4fa8c679bfcbc93",
-    "short_commit": "5053262",
+    "commit": "51871beaca926bc4ae6e55ba472d63a6fbd13a4c",
+    "short_commit": "51871be",
     "branch": "main",
     "tags": [
-      "0.0.16"
+      "0.0.17"
     ],
     "dirty": false,
     "remote_url": "https://github.com/addaix/pyrompt",
-    "commit_url": "https://github.com/addaix/pyrompt/commit/5053262a20ca992c51404df4f4fa8c679bfcbc93",
+    "commit_url": "https://github.com/addaix/pyrompt/commit/51871beaca926bc4ae6e55ba472d63a6fbd13a4c",
     "error": null
   },
   "ci": {
     "provider": "github",
     "repository": "addaix/pyrompt",
-    "sha": "b6d552f835cfa87692a33bb52bfe2761bc43764d",
+    "sha": "3a4732d437607e44c7e225be73a2c6310d6fb8ac",
     "sha_in_history": true,
     "ref": "refs/heads/main",
     "ref_name": "main",
-    "run_id": "48968607012",
-    "run_url": "https://github.com/addaix/pyrompt/actions/runs/48968607012",
+    "run_id": "51399078899",
+    "run_url": "https://github.com/addaix/pyrompt/actions/runs/51399078899",
     "server_url": "https://github.com"
   },
   "tools": {
-    "epythet": "0.2.26",
+    "epythet": "0.2.32",
     "sphinx": "9.1.1",
     "docutils": "0.22.4",
     "python": "3.12.16"
@@ -58,20 +58,18 @@
   },
   "site": {
     "modules_documented": 12,
-    "objects_documented": 115
+    "objects_documented": 116
   },
   "pypi": {
     "checked": true,
-    "latest": "0.0.15",
-    "relation": "ahead",
+    "latest": "0.0.17",
+    "relation": "same",
     "error": null
   },
-  "reproduce": "git clone https://github.com/addaix/pyrompt && cd pyrompt\ngit checkout 5053262a20ca992c51404df4f4fa8c679bfcbc93\npip install \"epythet==0.2.26\"\nepythet quickstart . --ignore tests/ scrap/ examples/",
+  "reproduce": "git clone https://github.com/addaix/pyrompt && cd pyrompt\ngit checkout 51871beaca926bc4ae6e55ba472d63a6fbd13a4c\npip install \"epythet==0.2.32\"\nepythet quickstart . --ignore tests/ scrap/ examples/",
   "warnings": [],
   "alignment": {
-    "aligned": false,
-    "notes": [
-      "The documented version (0.0.16) is ahead of the latest release on PyPI (0.0.15): these docs describe unreleased code."
-    ]
+    "aligned": true,
+    "notes": []
   }
 }

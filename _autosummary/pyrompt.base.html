@@ -104,6 +104,7 @@ data-aria-dark="Switch to auto color mode">
 <li><a class="reference internal" href="#pyrompt.base.TemplateCollection.to_prompt_json_function"><code class="docutils literal notranslate"><span class="pre">TemplateCollection.to_prompt_json_function()</span></code></a></li>
 </ul>
 </li>
+<li><a class="reference internal" href="#pyrompt.base.iskeyword"><code class="docutils literal notranslate"><span class="pre">iskeyword()</span></code></a></li>
 </ul>
 </div><div id="ethical-ad-placement" data-ea-publisher="readthedocs"></div></div>
   </aside>
@@ -298,7 +299,8 @@ model/provider is switchable. <code class="docutils literal notranslate"><span c
 </ul>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
-<dd class="field-even"><p>Callable function that invokes the LLM with the rendered template</p>
+<dd class="field-even"><p>Callable function that invokes the LLM with the rendered template. It takes
+the template’s fields, whatever its engine (format, Jinja2, Mustache…)</p>
 </dd>
 </dl>
 <p class="rubric">Example</p>
@@ -347,6 +349,12 @@ JSON-Schema enforcement. LLM generation routes through <code class="xref py py-m
 
 </dd></dl>
 
+<dl class="py function">
+<dt class="sig sig-object py" id="pyrompt.base.iskeyword">
+<span class="sig-prename descclassname"><span class="pre">pyrompt.base.</span></span><span class="sig-name descname"><span class="pre">iskeyword</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#pyrompt.base.iskeyword" title="Link to this definition">#</a></dt>
+<dd><p>x.__contains__(y) &lt;==&gt; y in x.</p>
+</dd></dl>
+
 </section>
 
         </article><button class="back-to-top" type="button">
@@ -389,7 +397,7 @@ JSON-Schema enforcement. LLM generation routes through <code class="xref py py-m
     </div>
   </div>
 </footer>
-      <script src="../_static/documentation_options.js?v=c7cdf6fe"></script>
+      <script src="../_static/documentation_options.js?v=63b572e7"></script>
       <script src="../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script src="../_static/clipboard.min.js?v=a7894cd8"></script>

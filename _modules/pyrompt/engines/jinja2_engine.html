@@ -141,123 +141,124 @@ data-aria-dark="Switch to auto color mode">
 </span><span data-line="10">
 </span><span data-line="11"><span class="k">try</span><span class="p">:</span>
 </span><span data-line="12">    <span class="kn">import</span><span class="w"> </span><span class="nn">jinja2</span>
-</span><span data-line="13">
-</span><span data-line="14">    <span class="n">HAVE_JINJA2</span> <span class="o">=</span> <span class="kc">True</span>
-</span><span data-line="15"><span class="k">except</span> <span class="ne">ImportError</span><span class="p">:</span>
-</span><span data-line="16">    <span class="n">HAVE_JINJA2</span> <span class="o">=</span> <span class="kc">False</span>
-</span><span data-line="17">
+</span><span data-line="13">    <span class="kn">import</span><span class="w"> </span><span class="nn">jinja2.meta</span>  <span class="c1"># not imported by jinja2 itself</span>
+</span><span data-line="14">
+</span><span data-line="15">    <span class="n">HAVE_JINJA2</span> <span class="o">=</span> <span class="kc">True</span>
+</span><span data-line="16"><span class="k">except</span> <span class="ne">ImportError</span><span class="p">:</span>
+</span><span data-line="17">    <span class="n">HAVE_JINJA2</span> <span class="o">=</span> <span class="kc">False</span>
 </span><span data-line="18">
+</span><span data-line="19">
 <div class="viewcode-block" id="Jinja2Engine">
 <a class="viewcode-back" href="../../../_autosummary/pyrompt.engines.jinja2_engine.html#pyrompt.engines.jinja2_engine.Jinja2Engine">[docs]</a>
-</span><span data-line="19"><span class="k">class</span><span class="w"> </span><span class="nc">Jinja2Engine</span><span class="p">(</span><span class="n">TemplateEngine</span><span class="p">):</span>
-</span><span data-line="20"><span class="w">    </span><span class="sd">"""</span>
-</span><span data-line="21"><span class="sd">    Jinja2 template engine.</span>
-</span><span data-line="22">
-</span><span data-line="23"><span class="sd">    Syntax: {{ variable }}, {% if %}, {% for %}, etc.</span>
-</span><span data-line="24"><span class="sd">    Supports filters: {{ name|default('friend') }}</span>
-</span><span data-line="25">
-</span><span data-line="26"><span class="sd">    Examples:</span>
-</span><span data-line="27"><span class="sd">        &gt;&gt;&gt; # Requires jinja2 installed</span>
-</span><span data-line="28"><span class="sd">        &gt;&gt;&gt; engine = Jinja2Engine()</span>
-</span><span data-line="29"><span class="sd">        &gt;&gt;&gt; template = "Hello {{ name|default('friend') }}!"</span>
-</span><span data-line="30"><span class="sd">        &gt;&gt;&gt; engine.render(template, name="Alice")</span>
-</span><span data-line="31"><span class="sd">        'Hello Alice!'</span>
-</span><span data-line="32"><span class="sd">        &gt;&gt;&gt; engine.render(template)</span>
-</span><span data-line="33"><span class="sd">        'Hello friend!'</span>
-</span><span data-line="34"><span class="sd">    """</span>
-</span><span data-line="35">
-</span><span data-line="36">    <span class="n">name</span> <span class="o">=</span> <span class="s2">"jinja2"</span>
-</span><span data-line="37">    <span class="n">extensions</span> <span class="o">=</span> <span class="p">[</span><span class="s2">".jinja2"</span><span class="p">,</span> <span class="s2">".j2"</span><span class="p">,</span> <span class="s2">".jinja"</span><span class="p">]</span>
-</span><span data-line="38">
-</span><span data-line="39">    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
-</span><span data-line="40">        <span class="k">if</span> <span class="ow">not</span> <span class="n">HAVE_JINJA2</span><span class="p">:</span>
-</span><span data-line="41">            <span class="k">raise</span> <span class="ne">ImportError</span><span class="p">(</span><span class="s2">"jinja2 not installed. Install with: pip install jinja2"</span><span class="p">)</span>
-</span><span data-line="42">        <span class="c1"># Create Jinja2 environment with safe defaults</span>
-</span><span data-line="43">        <span class="bp">self</span><span class="o">.</span><span class="n">env</span> <span class="o">=</span> <span class="n">jinja2</span><span class="o">.</span><span class="n">Environment</span><span class="p">(</span>
-</span><span data-line="44">            <span class="n">autoescape</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span>  <span class="c1"># Don't auto-escape (we're not rendering HTML typically)</span>
-</span><span data-line="45">            <span class="n">undefined</span><span class="o">=</span><span class="n">jinja2</span><span class="o">.</span><span class="n">Undefined</span><span class="p">,</span>  <span class="c1"># Allow undefined variables</span>
-</span><span data-line="46">        <span class="p">)</span>
-</span><span data-line="47">
+</span><span data-line="20"><span class="k">class</span><span class="w"> </span><span class="nc">Jinja2Engine</span><span class="p">(</span><span class="n">TemplateEngine</span><span class="p">):</span>
+</span><span data-line="21"><span class="w">    </span><span class="sd">"""</span>
+</span><span data-line="22"><span class="sd">    Jinja2 template engine.</span>
+</span><span data-line="23">
+</span><span data-line="24"><span class="sd">    Syntax: {{ variable }}, {% if %}, {% for %}, etc.</span>
+</span><span data-line="25"><span class="sd">    Supports filters: {{ name|default('friend') }}</span>
+</span><span data-line="26">
+</span><span data-line="27"><span class="sd">    Examples:</span>
+</span><span data-line="28"><span class="sd">        &gt;&gt;&gt; # Requires jinja2 installed</span>
+</span><span data-line="29"><span class="sd">        &gt;&gt;&gt; engine = Jinja2Engine()</span>
+</span><span data-line="30"><span class="sd">        &gt;&gt;&gt; template = "Hello {{ name|default('friend') }}!"</span>
+</span><span data-line="31"><span class="sd">        &gt;&gt;&gt; engine.render(template, name="Alice")</span>
+</span><span data-line="32"><span class="sd">        'Hello Alice!'</span>
+</span><span data-line="33"><span class="sd">        &gt;&gt;&gt; engine.render(template)</span>
+</span><span data-line="34"><span class="sd">        'Hello friend!'</span>
+</span><span data-line="35"><span class="sd">    """</span>
+</span><span data-line="36">
+</span><span data-line="37">    <span class="n">name</span> <span class="o">=</span> <span class="s2">"jinja2"</span>
+</span><span data-line="38">    <span class="n">extensions</span> <span class="o">=</span> <span class="p">[</span><span class="s2">".jinja2"</span><span class="p">,</span> <span class="s2">".j2"</span><span class="p">,</span> <span class="s2">".jinja"</span><span class="p">]</span>
+</span><span data-line="39">
+</span><span data-line="40">    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+</span><span data-line="41">        <span class="k">if</span> <span class="ow">not</span> <span class="n">HAVE_JINJA2</span><span class="p">:</span>
+</span><span data-line="42">            <span class="k">raise</span> <span class="ne">ImportError</span><span class="p">(</span><span class="s2">"jinja2 not installed. Install with: pip install jinja2"</span><span class="p">)</span>
+</span><span data-line="43">        <span class="c1"># Create Jinja2 environment with safe defaults</span>
+</span><span data-line="44">        <span class="bp">self</span><span class="o">.</span><span class="n">env</span> <span class="o">=</span> <span class="n">jinja2</span><span class="o">.</span><span class="n">Environment</span><span class="p">(</span>
+</span><span data-line="45">            <span class="n">autoescape</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span>  <span class="c1"># Don't auto-escape (we're not rendering HTML typically)</span>
+</span><span data-line="46">            <span class="n">undefined</span><span class="o">=</span><span class="n">jinja2</span><span class="o">.</span><span class="n">Undefined</span><span class="p">,</span>  <span class="c1"># Allow undefined variables</span>
+</span><span data-line="47">        <span class="p">)</span>
+</span><span data-line="48">
 <div class="viewcode-block" id="Jinja2Engine.parse_template">
 <a class="viewcode-back" href="../../../_autosummary/pyrompt.engines.jinja2_engine.html#pyrompt.engines.jinja2_engine.Jinja2Engine.parse_template">[docs]</a>
-</span><span data-line="48">    <span class="k">def</span><span class="w"> </span><span class="nf">parse_template</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">template_str</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">:</span>
-</span><span data-line="49"><span class="w">        </span><span class="sd">"""</span>
-</span><span data-line="50"><span class="sd">        Parse Jinja2 template to extract variables.</span>
-</span><span data-line="51">
-</span><span data-line="52"><span class="sd">        Uses Jinja2's meta.find_undeclared_variables().</span>
-</span><span data-line="53">
-</span><span data-line="54"><span class="sd">        Args:</span>
-</span><span data-line="55"><span class="sd">            template_str: Template content</span>
-</span><span data-line="56">
-</span><span data-line="57"><span class="sd">        Returns:</span>
-</span><span data-line="58"><span class="sd">            dict with 'placeholders', 'defaults', 'metadata'</span>
-</span><span data-line="59"><span class="sd">        """</span>
-</span><span data-line="60">        <span class="k">try</span><span class="p">:</span>
-</span><span data-line="61">            <span class="n">ast</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">env</span><span class="o">.</span><span class="n">parse</span><span class="p">(</span><span class="n">template_str</span><span class="p">)</span>
-</span><span data-line="62">            <span class="n">placeholders</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="n">jinja2</span><span class="o">.</span><span class="n">meta</span><span class="o">.</span><span class="n">find_undeclared_variables</span><span class="p">(</span><span class="n">ast</span><span class="p">))</span>
-</span><span data-line="63">
-</span><span data-line="64">            <span class="c1"># Jinja2 defaults are typically in the template via |default filter</span>
-</span><span data-line="65">            <span class="c1"># We can't easily extract these statically, so return empty defaults</span>
-</span><span data-line="66">            <span class="c1"># Users should provide defaults when calling render</span>
-</span><span data-line="67">
-</span><span data-line="68">            <span class="k">return</span> <span class="p">{</span>
-</span><span data-line="69">                <span class="s2">"placeholders"</span><span class="p">:</span> <span class="nb">sorted</span><span class="p">(</span><span class="n">placeholders</span><span class="p">),</span>  <span class="c1"># Sort for consistency</span>
-</span><span data-line="70">                <span class="s2">"defaults"</span><span class="p">:</span> <span class="p">{},</span>  <span class="c1"># Handled by Jinja2 itself via |default filter</span>
-</span><span data-line="71">                <span class="s2">"metadata"</span><span class="p">:</span> <span class="p">{</span><span class="s2">"syntax"</span><span class="p">:</span> <span class="s2">"jinja2"</span><span class="p">},</span>
-</span><span data-line="72">            <span class="p">}</span>
-</span><span data-line="73">        <span class="k">except</span> <span class="n">jinja2</span><span class="o">.</span><span class="n">TemplateSyntaxError</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
-</span><span data-line="74">            <span class="c1"># If parsing fails, return minimal info</span>
-</span><span data-line="75">            <span class="k">return</span> <span class="p">{</span>
-</span><span data-line="76">                <span class="s2">"placeholders"</span><span class="p">:</span> <span class="p">[],</span>
-</span><span data-line="77">                <span class="s2">"defaults"</span><span class="p">:</span> <span class="p">{},</span>
-</span><span data-line="78">                <span class="s2">"metadata"</span><span class="p">:</span> <span class="p">{</span><span class="s2">"syntax"</span><span class="p">:</span> <span class="s2">"jinja2"</span><span class="p">,</span> <span class="s2">"parse_error"</span><span class="p">:</span> <span class="nb">str</span><span class="p">(</span><span class="n">e</span><span class="p">)},</span>
-</span><span data-line="79">            <span class="p">}</span></div>
+</span><span data-line="49">    <span class="k">def</span><span class="w"> </span><span class="nf">parse_template</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">template_str</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">:</span>
+</span><span data-line="50"><span class="w">        </span><span class="sd">"""</span>
+</span><span data-line="51"><span class="sd">        Parse Jinja2 template to extract variables.</span>
+</span><span data-line="52">
+</span><span data-line="53"><span class="sd">        Uses Jinja2's meta.find_undeclared_variables().</span>
+</span><span data-line="54">
+</span><span data-line="55"><span class="sd">        Args:</span>
+</span><span data-line="56"><span class="sd">            template_str: Template content</span>
+</span><span data-line="57">
+</span><span data-line="58"><span class="sd">        Returns:</span>
+</span><span data-line="59"><span class="sd">            dict with 'placeholders', 'defaults', 'metadata'</span>
+</span><span data-line="60"><span class="sd">        """</span>
+</span><span data-line="61">        <span class="k">try</span><span class="p">:</span>
+</span><span data-line="62">            <span class="n">ast</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">env</span><span class="o">.</span><span class="n">parse</span><span class="p">(</span><span class="n">template_str</span><span class="p">)</span>
+</span><span data-line="63">            <span class="n">placeholders</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="n">jinja2</span><span class="o">.</span><span class="n">meta</span><span class="o">.</span><span class="n">find_undeclared_variables</span><span class="p">(</span><span class="n">ast</span><span class="p">))</span>
+</span><span data-line="64">
+</span><span data-line="65">            <span class="c1"># Jinja2 defaults are typically in the template via |default filter</span>
+</span><span data-line="66">            <span class="c1"># We can't easily extract these statically, so return empty defaults</span>
+</span><span data-line="67">            <span class="c1"># Users should provide defaults when calling render</span>
+</span><span data-line="68">
+</span><span data-line="69">            <span class="k">return</span> <span class="p">{</span>
+</span><span data-line="70">                <span class="s2">"placeholders"</span><span class="p">:</span> <span class="nb">sorted</span><span class="p">(</span><span class="n">placeholders</span><span class="p">),</span>  <span class="c1"># Sort for consistency</span>
+</span><span data-line="71">                <span class="s2">"defaults"</span><span class="p">:</span> <span class="p">{},</span>  <span class="c1"># Handled by Jinja2 itself via |default filter</span>
+</span><span data-line="72">                <span class="s2">"metadata"</span><span class="p">:</span> <span class="p">{</span><span class="s2">"syntax"</span><span class="p">:</span> <span class="s2">"jinja2"</span><span class="p">},</span>
+</span><span data-line="73">            <span class="p">}</span>
+</span><span data-line="74">        <span class="k">except</span> <span class="n">jinja2</span><span class="o">.</span><span class="n">TemplateSyntaxError</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
+</span><span data-line="75">            <span class="c1"># If parsing fails, return minimal info</span>
+</span><span data-line="76">            <span class="k">return</span> <span class="p">{</span>
+</span><span data-line="77">                <span class="s2">"placeholders"</span><span class="p">:</span> <span class="p">[],</span>
+</span><span data-line="78">                <span class="s2">"defaults"</span><span class="p">:</span> <span class="p">{},</span>
+</span><span data-line="79">                <span class="s2">"metadata"</span><span class="p">:</span> <span class="p">{</span><span class="s2">"syntax"</span><span class="p">:</span> <span class="s2">"jinja2"</span><span class="p">,</span> <span class="s2">"parse_error"</span><span class="p">:</span> <span class="nb">str</span><span class="p">(</span><span class="n">e</span><span class="p">)},</span>
+</span><span data-line="80">            <span class="p">}</span></div>
 
-</span><span data-line="80">
+</span><span data-line="81">
 <div class="viewcode-block" id="Jinja2Engine.render">
 <a class="viewcode-back" href="../../../_autosummary/pyrompt.engines.jinja2_engine.html#pyrompt.engines.jinja2_engine.Jinja2Engine.render">[docs]</a>
-</span><span data-line="81">    <span class="k">def</span><span class="w"> </span><span class="nf">render</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">template_str</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
-</span><span data-line="82"><span class="w">        </span><span class="sd">"""</span>
-</span><span data-line="83"><span class="sd">        Render Jinja2 template.</span>
-</span><span data-line="84">
-</span><span data-line="85"><span class="sd">        Args:</span>
-</span><span data-line="86"><span class="sd">            template_str: Template content</span>
-</span><span data-line="87"><span class="sd">            **kwargs: Values to inject</span>
-</span><span data-line="88">
-</span><span data-line="89"><span class="sd">        Returns:</span>
-</span><span data-line="90"><span class="sd">            Rendered string</span>
-</span><span data-line="91">
-</span><span data-line="92"><span class="sd">        Raises:</span>
-</span><span data-line="93"><span class="sd">            jinja2.TemplateError: If template has errors</span>
-</span><span data-line="94"><span class="sd">        """</span>
-</span><span data-line="95">        <span class="n">template</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">env</span><span class="o">.</span><span class="n">from_string</span><span class="p">(</span><span class="n">template_str</span><span class="p">)</span>
-</span><span data-line="96">        <span class="k">return</span> <span class="n">template</span><span class="o">.</span><span class="n">render</span><span class="p">(</span><span class="o">**</span><span class="n">kwargs</span><span class="p">)</span></div>
+</span><span data-line="82">    <span class="k">def</span><span class="w"> </span><span class="nf">render</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">template_str</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+</span><span data-line="83"><span class="w">        </span><span class="sd">"""</span>
+</span><span data-line="84"><span class="sd">        Render Jinja2 template.</span>
+</span><span data-line="85">
+</span><span data-line="86"><span class="sd">        Args:</span>
+</span><span data-line="87"><span class="sd">            template_str: Template content</span>
+</span><span data-line="88"><span class="sd">            **kwargs: Values to inject</span>
+</span><span data-line="89">
+</span><span data-line="90"><span class="sd">        Returns:</span>
+</span><span data-line="91"><span class="sd">            Rendered string</span>
+</span><span data-line="92">
+</span><span data-line="93"><span class="sd">        Raises:</span>
+</span><span data-line="94"><span class="sd">            jinja2.TemplateError: If template has errors</span>
+</span><span data-line="95"><span class="sd">        """</span>
+</span><span data-line="96">        <span class="n">template</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">env</span><span class="o">.</span><span class="n">from_string</span><span class="p">(</span><span class="n">template_str</span><span class="p">)</span>
+</span><span data-line="97">        <span class="k">return</span> <span class="n">template</span><span class="o">.</span><span class="n">render</span><span class="p">(</span><span class="o">**</span><span class="n">kwargs</span><span class="p">)</span></div>
 
-</span><span data-line="97">
+</span><span data-line="98">
 <div class="viewcode-block" id="Jinja2Engine.detect">
 <a class="viewcode-back" href="../../../_autosummary/pyrompt.engines.jinja2_engine.html#pyrompt.engines.jinja2_engine.Jinja2Engine.detect">[docs]</a>
-</span><span data-line="98">    <span class="k">def</span><span class="w"> </span><span class="nf">detect</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">content</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
-</span><span data-line="99"><span class="w">        </span><span class="sd">"""</span>
-</span><span data-line="100"><span class="sd">        Detect Jinja2 by {{ }} and {% %}.</span>
-</span><span data-line="101">
-</span><span data-line="102"><span class="sd">        Args:</span>
-</span><span data-line="103"><span class="sd">            content: Template content</span>
-</span><span data-line="104">
-</span><span data-line="105"><span class="sd">        Returns:</span>
-</span><span data-line="106"><span class="sd">            True if content appears to use Jinja2 syntax</span>
-</span><span data-line="107"><span class="sd">        """</span>
-</span><span data-line="108">        <span class="k">return</span> <span class="p">(</span>
-</span><span data-line="109">            <span class="p">(</span><span class="s2">"{{"</span> <span class="ow">in</span> <span class="n">content</span> <span class="ow">and</span> <span class="s2">"}}"</span> <span class="ow">in</span> <span class="n">content</span><span class="p">)</span>
-</span><span data-line="110">            <span class="ow">or</span> <span class="p">(</span><span class="s2">"{%"</span> <span class="ow">in</span> <span class="n">content</span> <span class="ow">and</span> <span class="s2">"%}"</span> <span class="ow">in</span> <span class="n">content</span><span class="p">)</span>
-</span><span data-line="111">            <span class="ow">or</span> <span class="p">(</span><span class="s2">"{#"</span> <span class="ow">in</span> <span class="n">content</span> <span class="ow">and</span> <span class="s2">"#}"</span> <span class="ow">in</span> <span class="n">content</span><span class="p">)</span>  <span class="c1"># Comments</span>
-</span><span data-line="112">        <span class="p">)</span></div>
+</span><span data-line="99">    <span class="k">def</span><span class="w"> </span><span class="nf">detect</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">content</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
+</span><span data-line="100"><span class="w">        </span><span class="sd">"""</span>
+</span><span data-line="101"><span class="sd">        Detect Jinja2 by {{ }} and {% %}.</span>
+</span><span data-line="102">
+</span><span data-line="103"><span class="sd">        Args:</span>
+</span><span data-line="104"><span class="sd">            content: Template content</span>
+</span><span data-line="105">
+</span><span data-line="106"><span class="sd">        Returns:</span>
+</span><span data-line="107"><span class="sd">            True if content appears to use Jinja2 syntax</span>
+</span><span data-line="108"><span class="sd">        """</span>
+</span><span data-line="109">        <span class="k">return</span> <span class="p">(</span>
+</span><span data-line="110">            <span class="p">(</span><span class="s2">"{{"</span> <span class="ow">in</span> <span class="n">content</span> <span class="ow">and</span> <span class="s2">"}}"</span> <span class="ow">in</span> <span class="n">content</span><span class="p">)</span>
+</span><span data-line="111">            <span class="ow">or</span> <span class="p">(</span><span class="s2">"{%"</span> <span class="ow">in</span> <span class="n">content</span> <span class="ow">and</span> <span class="s2">"%}"</span> <span class="ow">in</span> <span class="n">content</span><span class="p">)</span>
+</span><span data-line="112">            <span class="ow">or</span> <span class="p">(</span><span class="s2">"{#"</span> <span class="ow">in</span> <span class="n">content</span> <span class="ow">and</span> <span class="s2">"#}"</span> <span class="ow">in</span> <span class="n">content</span><span class="p">)</span>  <span class="c1"># Comments</span>
+</span><span data-line="113">        <span class="p">)</span></div>
 </div>
 
-</span><span data-line="113">
 </span><span data-line="114">
-</span><span data-line="115"><span class="c1"># Register if available</span>
-</span><span data-line="116"><span class="k">if</span> <span class="n">HAVE_JINJA2</span><span class="p">:</span>
-</span><span data-line="117">    <span class="n">register_engine</span><span class="p">(</span><span class="n">Jinja2Engine</span><span class="p">())</span>
+</span><span data-line="115">
+</span><span data-line="116"><span class="c1"># Register if available</span>
+</span><span data-line="117"><span class="k">if</span> <span class="n">HAVE_JINJA2</span><span class="p">:</span>
+</span><span data-line="118">    <span class="n">register_engine</span><span class="p">(</span><span class="n">Jinja2Engine</span><span class="p">())</span>
 </span></pre></div>
         </article><button class="back-to-top" type="button">
   <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
@@ -285,7 +286,7 @@ data-aria-dark="Switch to auto color mode">
     </div>
   </div>
 </footer>
-      <script src="../../../_static/documentation_options.js?v=c7cdf6fe"></script>
+      <script src="../../../_static/documentation_options.js?v=63b572e7"></script>
       <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>

@@ -14,7 +14,7 @@ Provides similarity-based search over collections.
 | [`SemanticIndex`](#pyrompt.search.SemanticIndex)(collection, \*[, auto_update, ...])   | Semantic search index for prompts/templates.   |
 |------------------------------------------------------------------------------------------------------|------------------------------------------------|
 
-### *class* pyrompt.search.SemanticIndex(collection, , auto_update=False, embedding_model='text-embedding-3-small', batch_size=100, embeddings=None)
+### *class* pyrompt.search.SemanticIndex(collection, `*`, auto_update=False, embedding_model='text-embedding-3-small', batch_size=100, embeddings=None)
 
 Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 

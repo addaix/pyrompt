@@ -20,7 +20,7 @@ Enables:
 | [`GitHubPromptCollection`](#pyrompt.github_integration.GitHubPromptCollection)(repo, \*[, token, ...])   | Prompt collection backed by GitHub repository.   |
 |---------------------------------------------------------------------------------------------------|--------------------------------------------------|
 
-### *class* pyrompt.github_integration.GitHubPromptCollection(repo, , token=None, readonly=True, branch='main', local_cache=None, collection_type='prompts')
+### *class* pyrompt.github_integration.GitHubPromptCollection(repo, `*`, token=None, readonly=True, branch='main', local_cache=None, collection_type='prompts')
 
 Bases: [`MutableMapping`](https://docs.python.org/3/library/collections.abc.html#collections.abc.MutableMapping)
 

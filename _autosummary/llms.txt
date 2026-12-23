@@ -2,7 +2,6 @@
 
 > Manage, share, and search prompts and prompt templates, with multiple templating languages
 
-
 ## Pages in this subsection
 
 - [pyrompt](pyrompt.html.md): pyrompt: Python Prompt Management

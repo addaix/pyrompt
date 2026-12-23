@@ -10,7 +10,7 @@ Provides PromptCollection and TemplateCollection with MutableMapping interfaces.
 |-------------------------------------------------------------------------------------------------|--------------------------------------------------------|
 | [`TemplateCollection`](#pyrompt.base.TemplateCollection)(collection_name, \*[, ...]) | Collection of templates with multi-engine support.     |
 
-### *class* pyrompt.base.PromptCollection(collection_name, , base_path=None, with_metadata=False, store_factory=None)
+### *class* pyrompt.base.PromptCollection(collection_name, `*`, base_path=None, with_metadata=False, store_factory=None)
 
 Bases: [`MutableMapping`](https://docs.python.org/3/library/collections.abc.html#collections.abc.MutableMapping)
 
@@ -30,7 +30,7 @@ You are a helpful assistant.
 1
 ```
 
-### *class* pyrompt.base.TemplateCollection(collection_name, , base_path=None, with_metadata=False, default_engine='format')
+### *class* pyrompt.base.TemplateCollection(collection_name, `*`, base_path=None, with_metadata=False, default_engine='format')
 
 Bases: [`MutableMapping`](https://docs.python.org/3/library/collections.abc.html#collections.abc.MutableMapping)
 
@@ -135,7 +135,8 @@ model/provider is switchable. `aix` is imported lazily, only when called.
   * **\*\*prompt_func_kwargs** – Additional kwargs for `aix.prompt_func`
     (e.g., ‘model’, ‘temperature’, ‘name’)
 * **Returns:**
-  Callable function that invokes the LLM with the rendered template
+  Callable function that invokes the LLM with the rendered template. It takes
+  the template’s fields, whatever its engine (format, Jinja2, Mustache…)
 
 ### Example
 
@@ -176,3 +177,7 @@ JSON-Schema enforcement. LLM generation routes through `aix` (lazy import).
 >>> extract(text="Alice met Bob")
 {'people': ['Alice', 'Bob']}
 ```
+
+### pyrompt.base.iskeyword()
+
+x._\_contains_\_(y) <==> y in x.

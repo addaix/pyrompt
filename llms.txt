@@ -2,11 +2,10 @@
 
 > Manage, share, and search prompts and prompt templates, with multiple templating languages
 
-
 ## Pages
 
 - [pyrompt: Python Prompt Management](index.html.md): &gt; A flexible framework for managing, sharing, and searching prompts and prompt templates with suppor...
-- [API reference](api.html.md): | &#96;pyrompt&#96;   | pyrompt: Python Prompt Management   |
+- [API reference](api.html.md): | pyrompt | pyrompt: Python Prompt Management |
 - [pyrompt](_autosummary/pyrompt.html.md): pyrompt: Python Prompt Management
 - [pyrompt.base](_autosummary/pyrompt.base.html.md): Core collection classes for prompts and templates.
 - [pyrompt.cli](_autosummary/pyrompt.cli.html.md): Command-line interface for pyrompt.
@@ -19,7 +18,7 @@
 - [pyrompt.search](_autosummary/pyrompt.search.html.md): Semantic search for prompts and templates using embeddings.
 - [pyrompt.stores](_autosummary/pyrompt.stores.html.md): Storage layer for pyrompt using dol abstractions.
 - [pyrompt.util](_autosummary/pyrompt.util.html.md): Utility functions and convenience helpers for pyrompt.
-- [About this build](about-this-build.html.md): This documentation was built on &#42;&#42;2026-12-12 11:28 UTC&#42;&#42; from commit &lt;a href="https://github.com/add...
+- [About this build](about-this-build.html.md): This documentation was built on 2026-12-23 17:54 UTC from commit 51871be on branch main, for pyrompt...
 
 ## Optional
 
