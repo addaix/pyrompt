@@ -95,9 +95,7 @@ def _rendering_function(send: Callable, engine: TemplateEngine, template: str):
 
     vars(prompt_function).update(vars(send))  # output_schema, egress, extra_fields...
     parameters = [
-        Parameter(
-            name, Parameter.KEYWORD_ONLY, default=defaults.get(name, Parameter.empty)
-        )
+        Parameter(name, Parameter.KEYWORD_ONLY, default=defaults.get(name))
         for name in sorted(roots)
         if name.isidentifier() and not iskeyword(name)
     ]

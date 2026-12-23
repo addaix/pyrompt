@@ -169,5 +169,5 @@ def test_a_rendered_function_is_described_like_aix_s(templates, angles, sent):
     templates["t.custom"] = "<<name>> <<value>>"
     ask = templates.to_prompt_json_function("t.custom", {}, extra_fields="raise")
     assert ask.output_schema is dict and ask.extra_fields == "raise"
-    assert str(inspect.signature(ask)) == "(*, name, value='42')"
+    assert str(inspect.signature(ask)) == "(*, name=None, value='42')"
     assert ask.template == "<<name>> <<value>>" and ask.param_names == ["name", "value"]
