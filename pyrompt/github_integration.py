@@ -98,14 +98,21 @@ class GitHubPromptCollection(MutableMapping):
         self._ensure_local_cache()
 
         # Set up local store
-        from pyrompt.stores import mk_prompt_store, mk_template_store
+        from pyrompt.stores import (
+            _BUILTIN_TEMPLATE_EXTENSIONS,
+            mk_prompt_store,
+            mk_template_store,
+        )
 
         cache_path = Path(self.local_cache) / collection_type
 
         if collection_type == "prompts":
             self._store = mk_prompt_store(str(cache_path))
         else:
-            self._store = mk_template_store(str(cache_path))
+            # a cloned folder also holds files that are no templates (LICENSE, Makefile)
+            self._store = mk_template_store(
+                str(cache_path), list(_BUILTIN_TEMPLATE_EXTENSIONS)
+            )
 
     def _default_cache_path(self) -> str:
         """Get default cache path for this repo."""

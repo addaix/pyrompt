@@ -10,6 +10,7 @@ from pyrompt.engines import TemplateEngine, register_engine
 
 try:
     import jinja2
+    import jinja2.meta  # not imported by jinja2 itself
 
     HAVE_JINJA2 = True
 except ImportError:

@@ -82,6 +82,23 @@ def mk_prompt_store(rootdir: str, extension: str = "txt"):
     return add_ipython_key_completions(store)
 
 
+# Accepted even when the engine's own package is not installed
+_BUILTIN_TEMPLATE_EXTENSIONS = (".txt", ".jinja2", ".j2", ".jinja", ".mustache", ".hbs")
+
+
+def _is_template_key(key: str) -> bool:
+    """Whether ``key`` names a template: an engine's extension, or no extension at all.
+
+    >>> [k for k in ('a.txt', 'a.j2', 'greeting', 'a.png', '.DS_Store') if _is_template_key(k)]
+    ['a.txt', 'a.j2', 'greeting']
+    """
+    from pyrompt.engines import _ENGINE_REGISTRY  # read at each call: it can grow
+
+    registered = (e for engine in _ENGINE_REGISTRY.values() for e in engine.extensions)
+    extensions = {*_BUILTIN_TEMPLATE_EXTENSIONS, *registered} - {""}
+    return key.endswith(tuple(extensions)) or "." not in key
+
+
 def mk_template_store(rootdir: str, extensions: Optional[list] = None):
     """
     Create a template store that handles multiple extensions.
@@ -90,8 +107,9 @@ def mk_template_store(rootdir: str, extensions: Optional[list] = None):
 
     Args:
         rootdir: Directory to store templates
-        extensions: List of extensions to support (with dots)
-                   Defaults to ['.txt', '.jinja2', '.j2', '.jinja', '.mustache', '.hbs']
+        extensions: List of extensions to support (with dots). Default: those of the
+                   built-in engines and of every registered one (also one registered
+                   after the store is made), and a key without an extension.
 
     Returns:
         MutableMapping[str, str] with file-backed storage
@@ -100,19 +118,20 @@ def mk_template_store(rootdir: str, extensions: Optional[list] = None):
         >>> store = mk_template_store('/tmp/templates')
         >>> store['greeting.jinja2'] = "Hello {{ name }}!"
         >>> store['simple.txt'] = "Hello {name}!"
+        >>> store['greeting'] = "Hello {name}!"
     """
     # Ensure directory exists
     Path(rootdir).mkdir(parents=True, exist_ok=True)
 
-    if extensions is None:
-        extensions = [".txt", ".jinja2", ".j2", ".jinja", ".mustache", ".hbs"]
-
     # Start with text files
     base = TextFiles(rootdir, max_levels=0)
 
-    # Filter for template extensions. ``filt_iter.suffixes(...)`` is a store
-    # *decorator* (takes an iterable of suffixes), applied to the base store.
-    filtered = filt_iter.suffixes(extensions)(base)
+    # Filter for template extensions. ``filt_iter.suffixes(...)`` and
+    # ``filt_iter(filt=...)`` are store *decorators*, applied to the base store.
+    if extensions is None:
+        filtered = filt_iter(filt=_is_template_key)(base)
+    else:
+        filtered = filt_iter.suffixes(extensions)(base)
 
     # Add tab completion (keep extensions visible)
     return add_ipython_key_completions(filtered)

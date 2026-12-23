@@ -4,8 +4,13 @@ Core collection classes for prompts and templates.
 Provides PromptCollection and TemplateCollection with MutableMapping interfaces.
 """
 
+import re
+import warnings
 from collections.abc import MutableMapping
+from inspect import Parameter, Signature
+from keyword import iskeyword
 from pathlib import Path
+from string import Formatter
 from typing import Optional, List, Callable
 
 from pyrompt.stores import (
@@ -40,6 +45,68 @@ def _apply_defaults(fn: Callable, defaults: dict) -> Callable:
         return fn(**{**defaults, **kwargs})
 
     return with_defaults
+
+
+def _has_format_fields(template: str) -> bool:
+    """Whether ``template`` is a valid format template with at least one named field.
+
+    >>> _has_format_fields('Write {{"name": "..."}} for {topic}')
+    True
+    >>> _has_format_fields('{% if a %}Hello {{ name }}{% endif %}')
+    False
+    """
+    try:
+        fields = [field for _, field, _, _ in Formatter().parse(template)]
+    except ValueError:
+        return False
+    return any(re.match(r"[^\W\d]\w*(\W|$)", field) for field in fields if field)
+
+
+# The one field of the prompt function a rendered template is sent through
+_RENDERED = "rendered_prompt"
+
+
+def _rendering_function(send: Callable, engine: TemplateEngine, template: str):
+    """A function of the template's own fields: ``engine`` renders them, ``send`` sends the text.
+
+    ``send`` is an ``aix`` prompt function with the single field ``rendered_prompt``. A
+    field the caller leaves out gets its parsed default, else whatever the engine makes of
+    a missing value (Jinja2 and Mustache: nothing, or the template's own default). As in
+    ``aix``, a keyword that is not a field is ignored unless ``extra_fields`` says otherwise.
+    """
+    parsed = engine.parse_template(template)
+    fields = list(parsed.get("placeholders") or [])
+    defaults = dict(parsed.get("defaults") or {})
+    roots = {field.split(".")[0] for field in fields}  # {{user.name}} is given as user
+
+    def prompt_function(**kwargs):
+        mode = getattr(send, "extra_fields", "ignore")
+        extra = [k for k in kwargs if k not in roots and k not in fields]
+        if extra and mode != "ignore":
+            message = (
+                f"Unexpected keyword(s) {extra}: not fields of the template "
+                f"(fields: {fields})."
+            )
+            if mode == "raise":
+                raise TypeError(message)
+            warnings.warn(message, stacklevel=2)
+        text = engine.render(template, **{**defaults, **kwargs})
+        return send(**{_RENDERED: text})
+
+    vars(prompt_function).update(vars(send))  # output_schema, egress, extra_fields...
+    parameters = [
+        Parameter(name, Parameter.KEYWORD_ONLY, default=defaults.get(name))
+        for name in sorted(roots)
+        if name.isidentifier() and not iskeyword(name)
+    ]
+    prompt_function.__signature__ = Signature(parameters)
+    prompt_function.__name__ = getattr(send, "__name__", "prompt_function")
+    prompt_function.__doc__ = (
+        f"Send this {engine.name} template, rendered:\n\n{template}"
+    )
+    prompt_function.template = template
+    prompt_function.param_names = fields
+    return prompt_function
 
 
 class PromptCollection(MutableMapping):
@@ -207,6 +274,8 @@ class TemplateCollection(MutableMapping):
         # Fall back to content detection if template exists
         if key in self._store:
             content = self._store[key]
+            if _has_format_fields(content):  # its ``{{`` are escaped braces
+                return get_engine("format") or detect_engine(content)
             return detect_engine(content)
 
         # Use default
@@ -274,7 +343,8 @@ class TemplateCollection(MutableMapping):
                 (e.g., 'model', 'temperature', 'name')
 
         Returns:
-            Callable function that invokes the LLM with the rendered template
+            Callable function that invokes the LLM with the rendered template. It takes
+            the template's fields, whatever its engine (format, Jinja2, Mustache...)
 
         Example:
             >>> import tempfile
@@ -290,11 +360,21 @@ class TemplateCollection(MutableMapping):
         except ImportError:
             raise ImportError("aix not installed. Install with: pip install aix")
 
-        template_str = self._store[key]
-        defaults = self.parse(key).get("defaults", {})
+        return self._prompt_function(key, aix.prompt_func, **prompt_func_kwargs)
 
-        fn = aix.prompt_func(template_str, **prompt_func_kwargs)
-        return _apply_defaults(fn, defaults)
+    def _prompt_function(self, key: str, make: Callable, **kwargs) -> Callable:
+        """The AI function of a template; ``make(template, **kwargs)`` makes an ``aix`` one.
+
+        ``aix`` reads the format syntax itself, and more of it (``{name:default}``). Any
+        other template is rendered by its own engine, and ``aix`` gets the text.
+        """
+        template_str = self._store[key]
+        engine = self._detect_engine_for_key(key)
+        if engine.name == "format":
+            defaults = engine.parse_template(template_str).get("defaults", {})
+            return _apply_defaults(make(template_str, **kwargs), defaults)
+        send = make(f"{{{_RENDERED}}}", **kwargs)
+        return _rendering_function(send, engine, template_str)
 
     def to_prompt_json_function(
         self, key: str, json_schema: dict, **prompt_func_kwargs
@@ -329,11 +409,9 @@ class TemplateCollection(MutableMapping):
         except ImportError:
             raise ImportError("aix not installed. Install with: pip install aix")
 
-        template_str = self._store[key]
-        defaults = self.parse(key).get("defaults", {})
-
-        fn = aix.prompt_func(template_str, output_schema=dict, **prompt_func_kwargs)
-        return _apply_defaults(fn, defaults)
+        return self._prompt_function(
+            key, aix.prompt_func, output_schema=dict, **prompt_func_kwargs
+        )
 
     def create_prompt_functions(
         self, keys: Optional[List[str]] = None, **common_kwargs
@@ -368,8 +446,22 @@ class TemplateCollection(MutableMapping):
 
         # Build an aix.PromptFuncs collection: one prompt-function per template.
         funcs = aix.PromptFuncs(**common_kwargs)
+
+        def add(key):
+            def make(template):
+                aix.PromptFuncs.add(funcs, key, template)
+                return funcs[key]
+
+            function = self._prompt_function(key, make)
+            # ``add`` takes a template, not a function: put ours in its place
+            funcs._functions[key] = function
+            if hasattr(aix.PromptFuncs, key):  # ``funcs.keys`` stays the method
+                vars(funcs).pop(key, None)
+            else:
+                setattr(funcs, key, function)
+
         for k in keys:
-            funcs.add(k, self._store[k])
+            add(k)
         return funcs
 
     # MutableMapping interface delegates to _store
