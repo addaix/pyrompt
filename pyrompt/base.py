@@ -4,9 +4,13 @@ Core collection classes for prompts and templates.
 Provides PromptCollection and TemplateCollection with MutableMapping interfaces.
 """
 
+import re
 import warnings
 from collections.abc import MutableMapping
+from inspect import Parameter, Signature
+from keyword import iskeyword
 from pathlib import Path
+from string import Formatter
 from typing import Optional, List, Callable
 
 from pyrompt.stores import (
@@ -43,6 +47,21 @@ def _apply_defaults(fn: Callable, defaults: dict) -> Callable:
     return with_defaults
 
 
+def _has_format_fields(template: str) -> bool:
+    """Whether ``template`` is a valid format template with at least one named field.
+
+    >>> _has_format_fields('Write {{"name": "..."}} for {topic}')
+    True
+    >>> _has_format_fields('{% if a %}Hello {{ name }}{% endif %}')
+    False
+    """
+    try:
+        fields = [field for _, field, _, _ in Formatter().parse(template)]
+    except ValueError:
+        return False
+    return any(re.match(r"[^\W\d]\w*(\W|$)", field) for field in fields if field)
+
+
 # The one field of the prompt function a rendered template is sent through
 _RENDERED = "rendered_prompt"
 
@@ -74,6 +93,15 @@ def _rendering_function(send: Callable, engine: TemplateEngine, template: str):
         text = engine.render(template, **{**defaults, **kwargs})
         return send(**{_RENDERED: text})
 
+    vars(prompt_function).update(vars(send))  # output_schema, egress, extra_fields...
+    parameters = [
+        Parameter(
+            name, Parameter.KEYWORD_ONLY, default=defaults.get(name, Parameter.empty)
+        )
+        for name in sorted(roots)
+        if name.isidentifier() and not iskeyword(name)
+    ]
+    prompt_function.__signature__ = Signature(parameters)
     prompt_function.__name__ = getattr(send, "__name__", "prompt_function")
     prompt_function.__doc__ = (
         f"Send this {engine.name} template, rendered:\n\n{template}"
@@ -248,6 +276,8 @@ class TemplateCollection(MutableMapping):
         # Fall back to content detection if template exists
         if key in self._store:
             content = self._store[key]
+            if _has_format_fields(content):  # its ``{{`` are escaped braces
+                return get_engine("format") or detect_engine(content)
             return detect_engine(content)
 
         # Use default
@@ -421,13 +451,16 @@ class TemplateCollection(MutableMapping):
 
         def add(key):
             def make(template):
-                funcs.add(key, template)
+                aix.PromptFuncs.add(funcs, key, template)
                 return funcs[key]
 
             function = self._prompt_function(key, make)
             # ``add`` takes a template, not a function: put ours in its place
             funcs._functions[key] = function
-            setattr(funcs, key, function)
+            if hasattr(aix.PromptFuncs, key):  # ``funcs.keys`` stays the method
+                vars(funcs).pop(key, None)
+            else:
+                setattr(funcs, key, function)
 
         for k in keys:
             add(k)

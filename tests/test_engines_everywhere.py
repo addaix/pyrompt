@@ -3,6 +3,7 @@
 No model is called: ``aix``'s one call to a model is replaced by a recorder.
 """
 
+import inspect
 import re
 
 import pytest
@@ -140,3 +141,33 @@ def test_unknown_keywords_follow_aix_s_setting(templates, angles, sent):
     with pytest.raises(TypeError, match="nme"):
         strict(name="Ada", nme="x")
     assert len(sent) == 1
+
+
+def test_a_template_may_have_the_name_of_a_method(templates, sent):
+    for key in ("add", "greeting", "keys"):
+        templates[key] = f"{key} {{name}}"
+    funcs = templates.create_prompt_functions()
+    funcs["add"](name="Ada")
+    assert [text for text, _ in sent] == ["add Ada"]
+    assert set(funcs.keys()) == {"add", "greeting", "keys"}
+    assert funcs.greeting is funcs["greeting"]
+
+
+def test_escaped_braces_do_not_make_a_format_template_something_else(templates):
+    templates["t"] = 'Reply {{"name": "..."}} or {{name}} about {topic}'
+    expected = 'Reply {"name": "..."} or {name} about owls'
+    assert templates.render("t", topic="owls") == expected
+
+
+def test_a_jinja_template_without_an_extension_is_recognised(templates):
+    pytest.importorskip("jinja2")
+    templates["t"] = "{% if name %}Hello {{ name }}{% endif %}"
+    assert templates.render("t", name="Ada") == "Hello Ada"
+
+
+def test_a_rendered_function_is_described_like_aix_s(templates, angles, sent):
+    templates["t.custom"] = "<<name>> <<value>>"
+    ask = templates.to_prompt_json_function("t.custom", {}, extra_fields="raise")
+    assert ask.output_schema is dict and ask.extra_fields == "raise"
+    assert str(inspect.signature(ask)) == "(*, name, value='42')"
+    assert ask.template == "<<name>> <<value>>" and ask.param_names == ["name", "value"]

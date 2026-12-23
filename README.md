@@ -156,7 +156,7 @@ templates["logic.mustache"] = "Hello {{name}}"  # Mustache
 
 # Sub-extensions also work:
 templates["code.jinja2.txt"] = "..."  # Detected as Jinja2
-templates["data.mustache.md"] = "..."  # Detected as Mustache
+templates["data.mustache.txt"] = "..."  # Detected as Mustache
 ```
 
 ## Core Concepts
